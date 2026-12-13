@@ -118,6 +118,14 @@
       margin-top: 14px;
     }
     .result-value { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); }
+    .equiv-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
     .hidden { display: none; }
   </style>
 </head>
@@ -159,12 +167,37 @@
       <div class="result-box" id="calcResult">
         <div>Resultado:</div>
         <div class="result-value" id="resultMain">—</div>
-        <div id="resultDetails" style="margin-top:6px;font-size:0.9rem;color:var(--muted);"></div>
+        <div id="resultEquiv" class="equiv-box hidden"></div>
+        <div id="resultDetails" style="margin-top:8px;font-size:0.9rem;color:var(--muted);"></div>
       </div>
     </section>
   </div>
 
   <script>
+    function fmtNum(val, dec = 1) {
+      return Number(val).toLocaleString("pt-BR", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function getAreaEquivalence(areaM2) {
+      if (!Number.isFinite(areaM2) || areaM2 <= 0) return "";
+      const widths = [5, 10, 15, 20, 25, 30, 50, 100];
+      const suggestions = [];
+      for (const w of widths) {
+        const len = areaM2 / w;
+        if (len >= 2 && len <= 500) {
+          const lenStr = Number.isInteger(len) ? String(len) : fmtNum(len, 1);
+          suggestions.push(`${w}m × ${lenStr}m`);
+        }
+      }
+      const side = Math.sqrt(areaM2);
+      const sideStr = fmtNum(side, 1);
+      const topList = suggestions.slice(0, 4).join("  |  ");
+      return `<strong>Equivalência de área (${fmtNum(areaM2, 1)} m²):</strong> ${topList ? topList : `Quadrado aprox. ${sideStr}m × ${sideStr}m`}${topList ? ` (ou quadrado aprox. ${sideStr}m × ${sideStr}m)` : ""}.`;
+    }
+
     const FORMULAS = [
       {
         id: "np",
@@ -181,8 +214,8 @@
         compute: (v) => {
           const np = (v.pop * v.esp) / 10000;
           return {
-            main: `${np.toFixed(2).replace(".", ",")} plantas/m`,
-            detail: `Metros lineares por hectare: ${(10000 / v.esp).toFixed(1).replace(".", ",")} m/ha.`
+            main: `${fmtNum(np, 2)} plantas/m`,
+            detail: `Metros lineares por hectare: ${fmtNum(10000 / v.esp, 1)} m/ha.`
           };
         }
       },
@@ -201,8 +234,8 @@
         compute: (v) => {
           const ns = v.np / v.germ;
           return {
-            main: `${ns.toFixed(2).replace(".", ",")} sementes/m`,
-            detail: `Espaçamento linear médio entre sementes: ${(100 / ns).toFixed(2).replace(".", ",")} cm.`
+            main: `${fmtNum(ns, 2)} sementes/m`,
+            detail: `Espaçamento linear médio entre sementes: ${fmtNum(100 / ns, 2)} cm.`
           };
         }
       },
@@ -223,8 +256,8 @@
           const fator = v.germ * v.ec;
           const ns = v.np / fator;
           return {
-            main: `${ns.toFixed(2).replace(".", ",")} sementes/m`,
-            detail: `Aproveitamento combinado: ${(fator * 100).toFixed(1).replace(".", ",")}% | Espaçamento: ${(100 / ns).toFixed(2).replace(".", ",")} cm.`
+            main: `${fmtNum(ns, 2)} sementes/m`,
+            detail: `Aproveitamento combinado: ${fmtNum(fator * 100, 1)}% | Espaçamento: ${fmtNum(100 / ns, 2)} cm.`
           };
         }
       },
@@ -242,8 +275,8 @@
         compute: (v) => {
           const d = 100 / v.ns;
           return {
-            main: `${d.toFixed(2).replace(".", ",")} cm entre sementes`,
-            detail: `Equivale a ${v.ns.toFixed(2).replace(".", ",")} sementes distribuídas em 100 cm (1 metro).`
+            main: `${fmtNum(d, 2)} cm entre sementes`,
+            detail: `Equivale a ${fmtNum(v.ns, 2)} sementes distribuídas em 100 cm (1 metro).`
           };
         }
       },
@@ -252,9 +285,9 @@
         num: "Fórmula 05",
         title: "Área Plantável com S Sementes (m²)",
         formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento linhas (m)",
-        summary: "Calcula quantos metros quadrados você consegue plantar com um lote fechado de sementes na regulagem escolhida.",
-        objective: "Dimensionar áreas em m² a partir de uma sacola ou pacote de sementes sem depender de hectare.",
-        example: { s: 3125, ns: 4, elinha: 0.50 },
+        summary: "Calcula quantos metros quadrados você consegue plantar com um lote fechado de sementes na regulagem escolhida, mostrando também dimensões equivalentes de terreno.",
+        objective: "Dimensionar áreas em m² e visualizar medidas práticas (largura × comprimento) a partir de uma sacola ou pacote de sementes.",
+        example: { s: 3120, ns: 4, elinha: 0.50 },
         inputs: [
           { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
           { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" },
@@ -264,8 +297,9 @@
           const metrosSulco = v.s / v.ns;
           const area = metrosSulco * v.elinha;
           return {
-            main: `${area.toFixed(1).replace(".", ",")} m²`,
-            detail: `Comprimento total de linhas: ${metrosSulco.toFixed(1).replace(".", ",")} m.`
+            main: `${fmtNum(area, 1)} m²`,
+            equiv: getAreaEquivalence(area),
+            detail: `Comprimento total de linhas: ${fmtNum(metrosSulco, 1)} m.`
           };
         }
       },
@@ -286,8 +320,9 @@
           const dPlanta = v.area / (v.x * v.elinha);
           const espacoPlanta = v.area / v.x;
           return {
-            main: `${dPlanta.toFixed(2).replace(".", ",")} m (${(dPlanta * 100).toFixed(0)} cm) entre plantas`,
-            detail: `Espaço útil por planta: ${espacoPlanta.toFixed(2).replace(".", ",")} m² | Plantas por metro: ${(1 / dPlanta).toFixed(2).replace(".", ",")}.`
+            main: `${fmtNum(dPlanta, 2)} m (${Math.round(dPlanta * 100)} cm) entre plantas`,
+            equiv: getAreaEquivalence(v.area),
+            detail: `Espaço útil por planta: ${fmtNum(espacoPlanta, 2)} m² | Plantas por metro: ${fmtNum(1 / dPlanta, 2)}.`
           };
         }
       },
@@ -307,7 +342,7 @@
           const totalSementes = (v.pesoSacola / v.peso100) * 100;
           return {
             main: `${Math.round(totalSementes).toLocaleString("pt-BR")} sementes`,
-            detail: `Média de ${(100 / v.peso100).toFixed(2).replace(".", ",")} sementes por grama.`
+            detail: `Média de ${fmtNum(100 / v.peso100, 2)} sementes por grama.`
           };
         }
       },
@@ -316,8 +351,8 @@
         num: "Fórmula 08",
         title: "Área Plantável em Hectares com S Sementes",
         formula: "Área (ha) = (S × Germinação × Eficiência de campo) ÷ População alvo/ha",
-        summary: "Estima quantos hectares reais podem ser estabelecidos a partir de um estoque fechado de sementes (como uma Big Bag ou sacaria).",
-        objective: "Dimensionar compra de sementes e cobertura de área em hectares considerando perdas de germinação e campo.",
+        summary: "Estima quantos hectares reais podem ser estabelecidos a partir de um estoque fechado de sementes, exibindo também a equivalência em m² e dimensões aproximadas.",
+        objective: "Dimensionar compra de sementes e cobertura de área considerando perdas de germinação e campo.",
         example: { s: 5000000, germ: 0.90, ec: 0.92, pop: 300000 },
         inputs: [
           { key: "s", label: "Estoque total de sementes (S)", step: "1000" },
@@ -328,8 +363,10 @@
         compute: (v) => {
           const plantasEstabelecidas = v.s * v.germ * v.ec;
           const areaHa = plantasEstabelecidas / v.pop;
+          const areaM2 = areaHa * 10000;
           return {
-            main: `${areaHa.toFixed(2).replace(".", ",")} hectares`,
+            main: `${fmtNum(areaHa, 2)} hectares (${fmtNum(areaM2, 0)} m²)`,
+            equiv: getAreaEquivalence(areaM2),
             detail: `Plantas estimadas no estande: ${Math.round(plantasEstabelecidas).toLocaleString("pt-BR")} plantas.`
           };
         }
@@ -430,15 +467,26 @@
       });
 
       const mainEl = document.getElementById("resultMain");
+      const equivEl = document.getElementById("resultEquiv");
       const detailEl = document.getElementById("resultDetails");
+
       if (!allValid) {
         mainEl.textContent = "—";
+        equivEl.classList.add("hidden");
+        equivEl.innerHTML = "";
         detailEl.textContent = "Preencha todos os campos com valores maiores que zero ou clique em 'Carregar Exemplo'.";
         return;
       }
 
       const out = currentFormula.compute(values);
       mainEl.textContent = out.main;
+      if (out.equiv) {
+        equivEl.innerHTML = out.equiv;
+        equivEl.classList.remove("hidden");
+      } else {
+        equivEl.classList.add("hidden");
+        equivEl.innerHTML = "";
+      }
       detailEl.textContent = out.detail;
     }
 
