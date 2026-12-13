@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cálculo de Semeadura e População de Plantas</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-light: #f0fdf4;
+      --border: #cbd5e1;
+      --accent: #ca8a04;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 20px;
+      border-bottom: 4px solid var(--accent);
+    }
+    header h1 { margin: 0 0 4px 0; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.92rem; color: #dcfce7; }
+    .container { max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .menu-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .menu-card .num { font-size: 0.78rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+    .menu-card .title { font-size: 1.02rem; font-weight: 700; margin: 4px 0; }
+    .menu-card .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 10px;
+    }
+    .formula-banner {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      margin: 12px 0;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .result-box {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .result-value { font-size: 1.35rem; font-weight: 800; color: var(--primary-dark); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cálculo de Semeadura e População de Plantas</h1>
+    <p>Aplicativo web offline (PWA) para regulagem, estoque por peso, área plantável e arranjo espacial</p>
+  </header>
+
+  <div class="container">
+    <div class="topbar">
+      <div id="breadcrumb"><strong>Menu Principal</strong></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btnHome" onclick="showMenu()">Voltar ao Menu Principal</button>
+        <button class="btn btn-primary hidden" id="btnOpenCalc" onclick="openCalcTab()">Abrir Aba Calcular</button>
+      </div>
+    </div>
+
+    <section id="viewMenu">
+      <div class="grid" id="menuGrid"></div>
+    </section>
+
+    <section id="viewSummary" class="panel hidden">
+      <div id="summaryContent"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openCalcTab()">Calcular com Esta Fórmula</button>
+        <button class="btn" onclick="showMenu()">Voltar ao Menu Principal</button>
+      </div>
+    </section>
+
+    <section id="viewCalc" class="panel hidden">
+      <h2 id="calcTitle" style="margin-top:0;"></h2>
+      <div class="formula-banner" id="calcFormula"></div>
+      <div style="margin-bottom:10px;">
+        <button class="btn" onclick="fillExample()">Carregar Exemplo</button>
+        <button class="btn" onclick="showSummaryTab()">Ver Resumo da Fórmula</button>
+      </div>
+      <div class="fields" id="calcFields"></div>
+      <div class="result-box" id="calcResult">
+        <div>Resultado:</div>
+        <div class="result-value" id="resultMain">—</div>
+        <div id="resultDetails" style="margin-top:6px;font-size:0.9rem;color:var(--muted);"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FORMULAS = [
+      {
+        id: "np",
+        num: "Fórmula 01",
+        title: "Plantas por Metro Linear (Np)",
+        formula: "Np = (População/ha × Espaçamento em m) ÷ 10.000",
+        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento entre linhas na quantidade de plantas que devem ficar em cada metro de sulco.",
+        objective: "Definir a meta de plantas por metro para regular a semeadura conforme o espaçamento entre linhas.",
+        example: { pop: 300000, esp: 0.45 },
+        inputs: [
+          { key: "pop", label: "População alvo (plantas/ha)", step: "1000" },
+          { key: "esp", label: "Espaçamento entre linhas (m)", step: "0.01" }
+        ],
+        compute: (v) => {
+          const np = (v.pop * v.esp) / 10000;
+          return {
+            main: `${np.toFixed(2).replace(".", ",")} plantas/m`,
+            detail: `Metros lineares por hectare: ${(10000 / v.esp).toFixed(1).replace(".", ",")} m/ha.`
+          };
+        }
+      },
+      {
+        id: "ns_germ",
+        num: "Fórmula 02",
+        title: "Sementes por Metro com Germinação (Ns)",
+        formula: "Ns = Np ÷ Germinação (decimal)",
+        summary: "Ajusta o número de sementes por metro para compensar sementes que não germinam de acordo com o teste de laboratório.",
+        objective: "Garantir que o número de sementes viáveis distribuídas por metro atinja a meta de plantas.",
+        example: { np: 13.5, germ: 0.90 },
+        inputs: [
+          { key: "np", label: "Plantas desejadas por metro (Np)", step: "0.1" },
+          { key: "germ", label: "Germinação (decimal, ex.: 0,90)", step: "0.01" }
+        ],
+        compute: (v) => {
+          const ns = v.np / v.germ;
+          return {
+            main: `${ns.toFixed(2).replace(".", ",")} sementes/m`,
+            detail: `Espaçamento linear médio entre sementes: ${(100 / ns).toFixed(2).replace(".", ",")} cm.`
+          };
+        }
+      },
+      {
+        id: "ns_campo",
+        num: "Fórmula 03",
+        title: "Sementes por Metro com Campo (G × Ec)",
+        formula: "Ns = Np ÷ (Germinação × Eficiência de campo)",
+        summary: "Combina a germinação de laboratório com a eficiência de emergência real no solo (crosta, pragas, profundidade e umidade).",
+        objective: "Evitar falhas no estande final aplicando um fator de segurança realista no denominador.",
+        example: { np: 13.5, germ: 0.90, ec: 0.92 },
+        inputs: [
+          { key: "np", label: "Plantas desejadas por metro (Np)", step: "0.1" },
+          { key: "germ", label: "Germinação de laboratório (decimal)", step: "0.01" },
+          { key: "ec", label: "Eficiência de emergência em campo (decimal)", step: "0.01" }
+        ],
+        compute: (v) => {
+          const fator = v.germ * v.ec;
+          const ns = v.np / fator;
+          return {
+            main: `${ns.toFixed(2).replace(".", ",")} sementes/m`,
+            detail: `Aproveitamento combinado: ${(fator * 100).toFixed(1).replace(".", ",")}% | Espaçamento: ${(100 / ns).toFixed(2).replace(".", ",")} cm.`
+          };
+        }
+      },
+      {
+        id: "esp_linear",
+        num: "Fórmula 04",
+        title: "Espaçamento Linear entre Sementes (cm)",
+        formula: "d (cm) = 100 ÷ Sementes por metro (Ns)",
+        summary: "Transforma a densidade de sementes por metro linear na distância média em centímetros entre uma semente e outra no sulco.",
+        objective: "Facilitar a conferência visual e mecânica da distribuição de sementes na linha.",
+        example: { ns: 15 },
+        inputs: [
+          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" }
+        ],
+        compute: (v) => {
+          const d = 100 / v.ns;
+          return {
+            main: `${d.toFixed(2).replace(".", ",")} cm entre sementes`,
+            detail: `Equivale a ${v.ns.toFixed(2).replace(".", ",")} sementes distribuídas em 100 cm (1 metro).`
+          };
+        }
+      },
+      {
+        id: "area_m2_estoque",
+        num: "Fórmula 05",
+        title: "Área Plantável com S Sementes (m²)",
+        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento linhas (m)",
+        summary: "Calcula quantos metros quadrados você consegue plantar com um lote fechado de sementes na regulagem escolhida.",
+        objective: "Dimensionar áreas em m² a partir de uma sacola ou pacote de sementes sem depender de hectare.",
+        example: { s: 3125, ns: 4, elinha: 0.50 },
+        inputs: [
+          { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
+          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" },
+          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" }
+        ],
+        compute: (v) => {
+          const metrosSulco = v.s / v.ns;
+          const area = metrosSulco * v.elinha;
+          return {
+            main: `${area.toFixed(1).replace(".", ",")} m²`,
+            detail: `Comprimento total de linhas: ${metrosSulco.toFixed(1).replace(".", ",")} m.`
+          };
+        }
+      },
+      {
+        id: "dist_x_plantas",
+        num: "Fórmula 06",
+        title: "Distância entre Plantas para X Plantas na Área",
+        formula: "Distância entre plantas (m) = Área (m²) ÷ (X plantas × Distância linhas em m)",
+        summary: "Define qual deve ser a distância entre plantas na linha para atingir um número exato de plantas em uma área fechada.",
+        objective: "Planejar o espaçamento linear quando você já sabe a área (ex.: 200 m²) e a quantidade desejada de plantas (ex.: 1.000).",
+        example: { area: 200, x: 1000, elinha: 0.50 },
+        inputs: [
+          { key: "area", label: "Área do terreno (m²)", step: "1" },
+          { key: "x", label: "Quantidade desejada de plantas (X)", step: "1" },
+          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" }
+        ],
+        compute: (v) => {
+          const dPlanta = v.area / (v.x * v.elinha);
+          const espacoPlanta = v.area / v.x;
+          return {
+            main: `${dPlanta.toFixed(2).replace(".", ",")} m (${(dPlanta * 100).toFixed(0)} cm) entre plantas`,
+            detail: `Espaço útil por planta: ${espacoPlanta.toFixed(2).replace(".", ",")} m² | Plantas por metro: ${(1 / dPlanta).toFixed(2).replace(".", ",")}.`
+          };
+        }
+      },
+      {
+        id: "peso_amostra",
+        num: "Fórmula 07",
+        title: "Sementes por Peso e Amostra de 100 Grãos",
+        formula: "S = (Peso da sacola em g ÷ Peso de 100 sementes em g) × 100",
+        summary: "Converte o peso de uma sacola ou lote em número total de sementes usando a massa de uma amostra de 100 sementes.",
+        objective: "Descobrir quantas sementes existem em um lote pesado sem precisar contar grão por grão.",
+        example: { pesoSacola: 1000, peso100: 32 },
+        inputs: [
+          { key: "pesoSacola", label: "Peso total do lote/sacola (g)", step: "1" },
+          { key: "peso100", label: "Peso de 100 sementes (g)", step: "0.1" }
+        ],
+        compute: (v) => {
+          const totalSementes = (v.pesoSacola / v.peso100) * 100;
+          return {
+            main: `${Math.round(totalSementes).toLocaleString("pt-BR")} sementes`,
+            detail: `Média de ${(100 / v.peso100).toFixed(2).replace(".", ",")} sementes por grama.`
+          };
+        }
+      },
+      {
+        id: "area_ha_estoque",
+        num: "Fórmula 08",
+        title: "Área Plantável em Hectares com S Sementes",
+        formula: "Área (ha) = (S × Germinação × Eficiência de campo) ÷ População alvo/ha",
+        summary: "Estima quantos hectares reais podem ser estabelecidos a partir de um estoque fechado de sementes (como uma Big Bag ou sacaria).",
+        objective: "Dimensionar compra de sementes e cobertura de área em hectares considerando perdas de germinação e campo.",
+        example: { s: 5000000, germ: 0.90, ec: 0.92, pop: 300000 },
+        inputs: [
+          { key: "s", label: "Estoque total de sementes (S)", step: "1000" },
+          { key: "germ", label: "Germinação (decimal)", step: "0.01" },
+          { key: "ec", label: "Eficiência de emergência em campo (decimal)", step: "0.01" },
+          { key: "pop", label: "População alvo (plantas/ha)", step: "1000" }
+        ],
+        compute: (v) => {
+          const plantasEstabelecidas = v.s * v.germ * v.ec;
+          const areaHa = plantasEstabelecidas / v.pop;
+          return {
+            main: `${areaHa.toFixed(2).replace(".", ",")} hectares`,
+            detail: `Plantas estimadas no estande: ${Math.round(plantasEstabelecidas).toLocaleString("pt-BR")} plantas.`
+          };
+        }
+      }
+    ];
+
+    let currentFormula = null;
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = "";
+      FORMULAS.forEach((f) => {
+        const card = document.createElement("button");
+        card.className = "menu-card";
+        card.innerHTML = `
+          <div class="num">${f.num}</div>
+          <div class="title">${f.title}</div>
+          <div class="formula">${f.formula}</div>
+        `;
+        card.onclick = () => openSummaryTab(f.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function setViews(viewName) {
+      document.getElementById("viewMenu").classList.toggle("hidden", viewName !== "menu");
+      document.getElementById("viewSummary").classList.toggle("hidden", viewName !== "summary");
+      document.getElementById("viewCalc").classList.toggle("hidden", viewName !== "calc");
+      document.getElementById("btnOpenCalc").classList.toggle("hidden", viewName === "menu" || viewName === "calc");
+    }
+
+    function showMenu() {
+      currentFormula = null;
+      document.getElementById("breadcrumb").innerHTML = "<strong>Menu Principal</strong>";
+      setViews("menu");
+    }
+
+    function openSummaryTab(id) {
+      currentFormula = FORMULAS.find((item) => item.id === id);
+      if (!currentFormula) return;
+      document.getElementById("breadcrumb").innerHTML =
+        `<a href="#" onclick="showMenu();return false;">Menu Principal</a> › <strong>${currentFormula.title}</strong> › Resumo`;
+      document.getElementById("summaryContent").innerHTML = `
+        <div style="font-size:0.8rem;font-weight:700;color:var(--primary);text-transform:uppercase;">${currentFormula.num}</div>
+        <h2 style="margin:4px 0 8px 0;">${currentFormula.title}</h2>
+        <div class="formula-banner">${currentFormula.formula}</div>
+        <p><strong>Resumo:</strong> ${currentFormula.summary}</p>
+        <p><strong>Objetivo:</strong> ${currentFormula.objective}</p>
+      `;
+      setViews("summary");
+    }
+
+    function showSummaryTab() {
+      if (currentFormula) openSummaryTab(currentFormula.id);
+    }
+
+    function openCalcTab() {
+      if (!currentFormula) return;
+      document.getElementById("breadcrumb").innerHTML =
+        `<a href="#" onclick="showMenu();return false;">Menu Principal</a> › <a href="#" onclick="showSummaryTab();return false;">${currentFormula.title}</a> › <strong>Calcular</strong>`;
+      document.getElementById("calcTitle").textContent = `${currentFormula.num} — ${currentFormula.title}`;
+      document.getElementById("calcFormula").textContent = currentFormula.formula;
+
+      const fieldsEl = document.getElementById("calcFields");
+      fieldsEl.innerHTML = "";
+      currentFormula.inputs.forEach((inp) => {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `
+          <label for="inp_${inp.key}">${inp.label}</label>
+          <input type="number" id="inp_${inp.key}" step="${inp.step || "any"}" placeholder="Digite o valor" oninput="recalc()" />
+        `;
+        fieldsEl.appendChild(wrap);
+      });
+      recalc();
+      setViews("calc");
+    }
+
+    function fillExample() {
+      if (!currentFormula) return;
+      Object.entries(currentFormula.example).forEach(([k, val]) => {
+        const el = document.getElementById(`inp_${k}`);
+        if (el) el.value = val;
+      });
+      recalc();
+    }
+
+    function recalc() {
+      if (!currentFormula) return;
+      const values = {};
+      let allValid = true;
+      currentFormula.inputs.forEach((inp) => {
+        const raw = document.getElementById(`inp_${inp.key}`)?.value;
+        const num = parseFloat(raw);
+        if (raw === "" || Number.isNaN(num) || num <= 0) {
+          allValid = false;
+        }
+        values[inp.key] = num;
+      });
+
+      const mainEl = document.getElementById("resultMain");
+      const detailEl = document.getElementById("resultDetails");
+      if (!allValid) {
+        mainEl.textContent = "—";
+        detailEl.textContent = "Preencha todos os campos com valores maiores que zero ou clique em 'Carregar Exemplo'.";
+        return;
+      }
+
+      const out = currentFormula.compute(values);
+      mainEl.textContent = out.main;
+      detailEl.textContent = out.detail;
+    }
+
+    renderMenu();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("Falha ao registrar Service Worker:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
