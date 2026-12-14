@@ -264,13 +264,13 @@
         id: "np",
         num: "Fórmula 01",
         title: "Plantas por Metro Linear (Np)",
-        formula: "Np = (População/ha × Espaçamento em m) ÷ 10.000",
-        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento entre linhas na quantidade de plantas que devem ficar em cada metro de sulco.",
+        formula: "Np = (População/ha × Espaçamento entre plantas/linhas em m) ÷ 10.000",
+        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento em metros na quantidade de plantas por metro de linha.",
         objective: "Definir a meta de plantas por metro para regular a semeadura.",
         example: { pop: 300000, esp: 0.45 },
         inputs: [
           { key: "pop", label: "População alvo (plantas/ha)", step: "1000" },
-          { key: "esp", label: "Espaçamento entre linhas (m)", step: "0.01" }
+          { key: "esp", label: "Espaçamento (m)", step: "0.01" }
         ],
         compute: (v) => {
           const np = (v.pop * v.esp) / 10000;
@@ -281,9 +281,9 @@
           return {
             main: `${fmtNum(np, 2)} plantas/m`,
             equiv: "",
-            detail: `Meta de estande estabelecido para espaçamento de ${fmtNum(v.esp, 2)} m.`,
+            detail: `Meta de estande estabelecida para espaçamento de ${fmtNum(v.esp, 2)} m.`,
             tech: [
-              { label: "Distância entre plantas na linha", value: `${fmtNum(distPlantasCm, 2)} cm (${fmtNum(1 / np, 3)} m)` },
+              { label: "Espaço entre plantas / sementes na linha", value: `${fmtNum(distPlantasCm, 2)} cm (${fmtNum(1 / np, 3)} m)` },
               { label: "Metros lineares de sulco/ha", value: `${fmtNum(metrosHa, 1)} m/ha` },
               { label: "Densidade por metro quadrado", value: `${fmtNum(plantasM2, 2)} plantas/m²` },
               { label: "Área útil por planta", value: `${fmtNum(areaPlantaM2, 4)} m² (${fmtNum(areaPlantaM2 * 10000, 1)} cm²)` }
@@ -314,8 +314,7 @@
             equiv: "",
             detail: `Compensação aplicada para germinação de ${fmtNum(v.germ * 100, 1)}% (${fmtNum((1 - v.germ) * 100, 1)}% de sementes não germináveis).`,
             tech: [
-              { label: "Espaçamento médio entre sementes", value: `${fmtNum(distSementeCm, 2)} cm` },
-              { label: "Espaçamento final esperado entre plantas", value: `${fmtNum(distPlantaCm, 2)} cm` },
+              { label: "Espaço entre sementes / plantas", value: `${fmtNum(distSementeCm, 2)} cm (sementes) | ${fmtNum(distPlantaCm, 2)} cm (plantas)` },
               { label: "Sementes extras de compensação", value: `+${fmtNum(sementesExtrasM, 2)} sem/m (+${fmtNum(acrescimoPct, 1)}%)` },
               { label: "Sementes a cada 10 m / 100 m de linha", value: `${fmtNum(ns * 10, 1)} sem  |  ${fmtInt(ns * 100)} sem` }
             ]
@@ -348,7 +347,7 @@
             detail: `Aproveitamento combinado (G × Ec): ${fmtNum(fator * 100, 1)}% | Perda total prevista: ${fmtNum(perdaTotalPct, 1)}%.`,
             tech: [
               { label: "Fator combinado (G × Ec)", value: `${fmtNum(fator, 4)} (${fmtNum(fator * 100, 1)}%)` },
-              { label: "Espaçamento médio entre sementes", value: `${fmtNum(distSementeCm, 2)} cm` },
+              { label: "Espaço entre sementes / plantas", value: `${fmtNum(distSementeCm, 2)} cm entre sementes` },
               { label: "Sementes extras de segurança", value: `+${fmtNum(sementesExtrasM, 2)} sem/m (+${fmtNum(acrescimoPct, 1)}%)` },
               { label: "Perda total estimada (lab + campo)", value: `${fmtNum(perdaTotalPct, 1)}% (${fmtNum(sementesExtrasM, 2)} sem/m)` }
             ]
@@ -358,26 +357,26 @@
       {
         id: "esp_linear",
         num: "Fórmula 04",
-        title: "Espaçamento Linear entre Sementes (cm)",
+        title: "Espaço entre Sementes / Plantas (cm)",
         formula: "d (cm) = 100 ÷ Sementes por metro (Ns)",
-        summary: "Transforma a densidade de sementes por metro linear na distância média em centímetros entre uma semente e outra no sulco.",
-        objective: "Facilitar a conferência visual e mecânica da distribuição de sementes na linha.",
+        summary: "Transforma a densidade de sementes/plantas por metro linear na distância média em centímetros entre uma semente/planta e outra.",
+        objective: "Facilitar a conferência visual e mecânica do espaço entre sementes e plantas na linha.",
         example: { ns: 15 },
         inputs: [
-          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" }
+          { key: "ns", label: "Sementes / plantas por metro (Ns)", step: "0.1" }
         ],
         compute: (v) => {
           const dCm = 100 / v.ns;
           const dMm = dCm * 10;
           const dM = dCm / 100;
           return {
-            main: `${fmtNum(dCm, 2)} cm entre sementes`,
+            main: `${fmtNum(dCm, 2)} cm entre sementes / plantas`,
             equiv: "",
-            detail: `Equivale a ${fmtNum(v.ns, 2)} sementes distribuídas em 100 cm (1 metro linear).`,
+            detail: `Equivale a ${fmtNum(v.ns, 2)} sementes/plantas distribuídas em 100 cm (1 metro linear).`,
             tech: [
               { label: "Distância em milímetros / metros", value: `${fmtNum(dMm, 1)} mm  |  ${fmtNum(dM, 3)} m` },
-              { label: "Amostra de conferência em 2 m / 5 m", value: `${fmtNum(v.ns * 2, 1)} sem  |  ${fmtNum(v.ns * 5, 1)} sem` },
-              { label: "Amostra de conferência em 10 m", value: `${fmtNum(v.ns * 10, 1)} sementes` }
+              { label: "Amostra de conferência em 2 m / 5 m", value: `${fmtNum(v.ns * 2, 1)}  |  ${fmtNum(v.ns * 5, 1)}` },
+              { label: "Amostra de conferência em 10 m", value: `${fmtNum(v.ns * 10, 1)}` }
             ]
           };
         }
@@ -386,29 +385,30 @@
         id: "area_m2_estoque",
         num: "Fórmula 05",
         title: "Área Plantável com S Sementes (m²)",
-        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento entre linhas (m)",
-        summary: "Calcula a área plantável em m² a partir de um lote de sementes (S), da densidade de sementes por metro (Ns) e do espaçamento entre linhas (m).",
-        objective: "Determinar a área plantável real de um estoque de sementes.",
-        example: { s: 100, ns: 5, elinha: 0.25 },
+        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento (m)",
+        summary: "Calcula a área plantável em m² a partir do total de sementes (S), da quantidade de sementes por metro (Ns) e do espaço entre sementes/plantas (m).",
+        objective: "Determinar a área plantável e exibir o espaço entre sementes/plantas e o espaçamento matemático resultante.",
+        example: { s: 100, ns: 5, espSementeM: 0.25 },
         inputs: [
           { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
           { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" },
-          { key: "elinha", label: "Espaçamento entre linhas (m)", step: "0.01" }
+          { key: "espSementeM", label: "Espaço entre sementes / plantas (m)", step: "0.01" }
         ],
         compute: (v) => {
           const metrosSulco = v.s / v.ns;
-          const area = metrosSulco * v.elinha;
-          const distSementeCm = 100 / v.ns;
+          const area = metrosSulco * v.espSementeM;
+          const distSementeCm = v.espSementeM * 100;
           const sementesM2 = v.s / area;
+          const espLinhaCalculadoM = area / metrosSulco;
           return {
             main: formatAreaScales(area),
             equiv: getAreaEquivalence(area),
-            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m.`,
+            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m | Espaço entre sementes/plantas: ${fmtNum(v.espSementeM, 2)} m (${fmtNum(distSementeCm, 1)} cm).`,
             tech: [
+              { label: "Espaçamento entre linhas (calculado)", value: `${fmtNum(espLinhaCalculadoM, 2)} m (${fmtNum(espLinhaCalculadoM * 100, 1)} cm)` },
+              { label: "Espaço entre sementes / plantas", value: `${fmtNum(v.espSementeM, 2)} m (${fmtNum(distSementeCm, 1)} cm)` },
               { label: "Comprimento total das linhas", value: `${fmtAuto(metrosSulco)} m` },
-              { label: "Distância entre sementes na linha", value: `${fmtNum(distSementeCm, 2)} cm (${fmtNum(v.ns, 2)} sem/m)` },
-              { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(area / v.s, 4)} m²/sem)` },
-              { label: "Espaçamento entre linhas", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` }
+              { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(area / v.s, 4)} m²/sem)` }
             ]
           };
         }
@@ -416,28 +416,28 @@
       {
         id: "dist_x_plantas",
         num: "Fórmula 06",
-        title: "Distância entre Plantas para X Plantas na Área",
-        formula: "Distância entre plantas (m) = Área (m²) ÷ (X plantas × Espaçamento linhas em m)",
-        summary: "Define a distância exata entre plantas na linha para atingir um número fechado de plantas em uma área conhecida.",
-        objective: "Planejar o espaçamento linear entre plantas para uma população exata no talhão ou canteiro.",
-        example: { area: 200, x: 1000, elinha: 0.50 },
+        title: "Espaço entre Plantas / Sementes para X Plantas na Área",
+        formula: "Espaço entre plantas / sementes (m) = Área (m²) ÷ (X plantas × Espaçamento base em m)",
+        summary: "Define o espaço entre plantas / sementes na linha para atingir um número fechado de plantas em uma área conhecida.",
+        objective: "Planejar o espaço entre plantas / sementes para uma população exata na área.",
+        example: { area: 200, x: 1000, espBase: 0.50 },
         inputs: [
           { key: "area", label: "Área do terreno / canteiro (m²)", step: "0.1" },
           { key: "x", label: "Quantidade desejada de plantas (X)", step: "1" },
-          { key: "elinha", label: "Espaçamento entre linhas (m)", step: "0.01" }
+          { key: "espBase", label: "Espaçamento base (m)", step: "0.01" }
         ],
         compute: (v) => {
-          const dPlanta = v.area / (v.x * v.elinha);
+          const dPlanta = v.area / (v.x * v.espBase);
           const plantasPorMetro = 1 / dPlanta;
           const espacoPlanta = v.area / v.x;
           return {
-            main: `${fmtNum(dPlanta, 2)} m (${fmtNum(dPlanta * 100, 1)} cm) entre plantas`,
+            main: `${fmtNum(dPlanta, 2)} m (${fmtNum(dPlanta * 100, 1)} cm) entre plantas / sementes`,
             equiv: getAreaEquivalence(v.area),
             detail: `Espaço útil por planta: ${fmtNum(espacoPlanta, 4)} m² | Densidade na linha: ${fmtNum(plantasPorMetro, 2)} plantas/m.`,
             tech: [
-              { label: "Arranjo espacial (Entrelinha × Planta)", value: `${fmtNum(v.elinha, 2)} m × ${fmtNum(dPlanta, 2)} m` },
-              { label: "Densidade geral no terreno", value: `${fmtNum(v.x / v.area, 2)} plantas/m² (${fmtInt((v.x / v.area) * 10000)} pl/ha)` },
-              { label: "Espaçamento entre linhas", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` }
+              { label: "Espaçamento entre linhas (calculado)", value: `${fmtNum(v.espBase, 2)} m (${fmtNum(v.espBase * 100, 1)} cm)` },
+              { label: "Espaço entre plantas / sementes", value: `${fmtNum(dPlanta, 2)} m (${fmtNum(dPlanta * 100, 1)} cm)` },
+              { label: "Densidade geral na área", value: `${fmtNum(v.x / v.area, 2)} plantas/m² (${fmtInt((v.x / v.area) * 10000)} pl/ha)` }
             ]
           };
         }
@@ -510,29 +510,30 @@
       {
         id: "esp_entre_linhas",
         num: "Fórmula 09",
-        title: "Espaçamento entre Linhas pela Área e Sementes",
+        title: "Espaçamento entre Linhas pela Área e Espaço entre Sementes / Plantas",
         formula: "Espaçamento entre linhas (m) = Área (m²) ÷ (Total de sementes ÷ Sementes/m)",
-        summary: "Calcula qual será o espaçamento entre linhas (m) para distribuir um total de sementes (S) com a densidade por metro / distância entre sementes em uma área conhecida (m²).",
-        objective: "Retornar o espaçamento entre linhas para a área e distribuição de sementes informadas.",
-        example: { area: 5.0, s: 100, ns: 5 },
+        summary: "Calcula qual será o espaçamento entre linhas (m) para distribuir o total de sementes (S) com o espaço entre sementes / plantas na área informada (m²).",
+        objective: "Retornar o resultado matemático do espaçamento entre linhas na tabela técnica e no resultado principal.",
+        example: { area: 5.0, s: 100, espSementeM: 0.20 },
         inputs: [
           { key: "area", label: "Área do terreno / canteiro (m²)", step: "0.1" },
           { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
-          { key: "ns", label: "Sementes por metro / distância entre sementes (Ns)", step: "0.1" }
+          { key: "espSementeM", label: "Espaço entre sementes / plantas (m)", step: "0.01" }
         ],
         compute: (v) => {
-          const metrosSulco = v.s / v.ns;
+          const ns = 1 / v.espSementeM;
+          const metrosSulco = v.s * v.espSementeM;
           const elinha = v.area / metrosSulco;
-          const distSementeCm = 100 / v.ns;
+          const distSementeCm = v.espSementeM * 100;
           const sementesM2 = v.s / v.area;
           return {
             main: `${fmtNum(elinha, 2)} m (${fmtNum(elinha * 100, 1)} cm) entre linhas`,
             equiv: getAreaEquivalence(v.area),
-            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m em ${fmtAuto(v.area)} m².`,
+            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m | Espaço entre sementes/plantas: ${fmtNum(v.espSementeM, 2)} m (${fmtNum(distSementeCm, 1)} cm).`,
             tech: [
-              { label: "Espaçamento entre linhas", value: `${fmtNum(elinha, 2)} m (${fmtNum(elinha * 100, 1)} cm)` },
-              { label: "Comprimento total das linhas", value: `${fmtAuto(metrosSulco)} m` },
-              { label: "Distância entre sementes na linha", value: `${fmtNum(distSementeCm, 2)} cm (${fmtNum(v.ns, 2)} sem/m)` },
+              { label: "Espaçamento entre linhas (calculado)", value: `${fmtNum(elinha, 2)} m (${fmtNum(elinha * 100, 1)} cm)` },
+              { label: "Espaço entre sementes / plantas", value: `${fmtNum(v.espSementeM, 2)} m (${fmtNum(distSementeCm, 1)} cm)` },
+              { label: "Comprimento total das linhas", value: `${fmtAuto(metrosSulco)} m (${fmtNum(ns, 2)} sem/m)` },
               { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(v.area / v.s, 4)} m²/sem)` }
             ]
           };
