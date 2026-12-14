@@ -1,4 +1,4 @@
-const CACHE_NAME = "semeadura-pwa-v3";
+const CACHE_NAME = "semeadura-pwa-v7";
 const ASSETS = [
   "./",
   "./index.html",
