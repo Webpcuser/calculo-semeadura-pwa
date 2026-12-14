@@ -335,9 +335,6 @@
       const metrosSulco = Number.isFinite(elinha) && elinha > 0 ? (areaM2 / elinha) : NaN;
       const numLinhas = (hasRealDims && Number.isFinite(elinha) && elinha > 0) ? (width / elinha) : NaN;
       const numEntrelinhas = Number.isFinite(numLinhas) ? Math.max(0, numLinhas - 1) : NaN;
-      const larguraOcupada = (hasRealDims && Number.isFinite(elinha) && elinha > 0)
-        ? (Math.floor(width / elinha) * elinha)
-        : NaN;
 
       return {
         areaM2,
@@ -347,8 +344,7 @@
         elinha,
         metrosSulco,
         numLinhas,
-        numEntrelinhas,
-        larguraOcupada
+        numEntrelinhas
       };
     }
 
@@ -366,7 +362,7 @@
       if (Number.isFinite(terrain.elinha) && terrain.elinha > 0) {
         if (!options.omitLateral) {
           cards.push({
-            label: "Distância entre linhas (espaçamento lateral)",
+            label: "Espaçamento entre linhas (distância lateral)",
             value: `${fmtNum(terrain.elinha, 2)} m (${fmtNum(terrain.elinha * 100, 0)} cm)`
           });
         }
@@ -408,7 +404,7 @@
     }
 
     const TERRAIN_OPTIONAL_FIELDS = [
-      { section: "Dimensões ou Área Real do Terreno (Opcional — sem suposições fictícias)" },
+      { section: "Dimensões ou Área Real do Terreno (Opcional)" },
       { key: "largura", label: "Largura do terreno (m)", step: "0.01", optional: true, placeholder: "Ex.: 20,5" },
       { key: "comprimento", label: "Comprimento do terreno (m)", step: "0.01", optional: true, placeholder: "Ex.: 15,8" },
       { key: "areaTerrenoM2", label: "Ou área direta do terreno (m²)", step: "0.1", optional: true, placeholder: "Opcional se L × C preenchidos" }
@@ -419,9 +415,9 @@
         id: "np",
         num: "Fórmula 01",
         title: "Plantas por Metro Linear (Np)",
-        formula: "Np = (População/ha × Espaçamento em m) ÷ 10.000",
-        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento entre linhas na quantidade de plantas que devem ficar em cada metro de sulco.",
-        objective: "Definir a meta de plantas por metro e a distância lateral entre linhas conforme a população alvo.",
+        formula: "Np = (População/ha × Espaçamento entre linhas em m) ÷ 10.000",
+        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento lateral entre linhas na quantidade de plantas que devem ficar em cada metro de sulco.",
+        objective: "Definir a meta de plantas por metro para regular a semeadura conforme o espaçamento lateral entre linhas.",
         example: { pop: 300000, esp: 0.45, largura: "", comprimento: "", areaTerrenoM2: "" },
         inputs: [
           { key: "pop", label: "População alvo (plantas/ha)", step: "1000" },
@@ -436,7 +432,7 @@
           const plantasM2 = v.pop / 10000;
           const terrain = resolveRealTerrain(v, NaN);
           const tech = [
-            { label: "Distância entre linhas (espaçamento lateral)", value: `${fmtNum(v.esp, 2)} m (${fmtNum(v.esp * 100, 0)} cm)` },
+            { label: "Espaçamento entre linhas (distância lateral)", value: `${fmtNum(v.esp, 2)} m (${fmtNum(v.esp * 100, 0)} cm)` },
             { label: "Distância entre plantas na linha", value: `${fmtNum(distPlantasCm, 2)} cm (${fmtNum(1 / np, 3)} m)` },
             { label: "Metros lineares de sulco/ha", value: `${fmtNum(metrosHa, 1)} m/ha` },
             { label: "Densidade por metro quadrado", value: `${fmtNum(plantasM2, 2)} plantas/m²` },
@@ -483,7 +479,7 @@
           ];
           if (!terrain && Number.isFinite(v.elinhaOpt) && v.elinhaOpt > 0) {
             tech.push({
-              label: "Distância entre linhas (espaçamento lateral)",
+              label: "Espaçamento entre linhas (distância lateral)",
               value: `${fmtNum(v.elinhaOpt, 2)} m (${fmtNum(v.elinhaOpt * 100, 0)} cm)`
             });
           }
@@ -530,7 +526,7 @@
           ];
           if (!terrain && Number.isFinite(v.elinhaOpt) && v.elinhaOpt > 0) {
             tech.push({
-              label: "Distância entre linhas (espaçamento lateral)",
+              label: "Espaçamento entre linhas (distância lateral)",
               value: `${fmtNum(v.elinhaOpt, 2)} m (${fmtNum(v.elinhaOpt * 100, 0)} cm)`
             });
           }
@@ -571,7 +567,7 @@
           ];
           if (!terrain && Number.isFinite(v.elinhaOpt) && v.elinhaOpt > 0) {
             tech.push({
-              label: "Distância entre linhas (espaçamento lateral)",
+              label: "Espaçamento entre linhas (distância lateral)",
               value: `${fmtNum(v.elinhaOpt, 2)} m (${fmtNum(v.elinhaOpt * 100, 0)} cm)`
             });
           }
@@ -588,14 +584,14 @@
         id: "area_m2_estoque",
         num: "Fórmula 05",
         title: "Área Plantável com S Sementes (m²)",
-        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento linhas (m)",
-        summary: "Calcula a área plantável a partir de um lote fechado de sementes na regulagem escolhida, exibindo exclusivamente resultados reais derivados dos dados informados.",
-        objective: "Dimensionar a área plantável real, comprimento total de sulco e espaçamento lateral entre linhas, calculando linhas e comprimento apenas quando a largura real for informada.",
+        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento entre linhas (m)",
+        summary: "Calcula a área plantável em m² a partir de um lote de sementes (S), da densidade na linha (sementes/m ou distância entre sementes) e do espaçamento lateral entre linhas (entrelinha).",
+        objective: "Determinar a área plantável real e confirmar o espaçamento lateral entre linhas e a distância entre sementes no sulco.",
         example: { s: 100, ns: 5, elinha: 0.25, larguraFixa: "" },
         inputs: [
           { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
-          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" },
-          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" },
+          { key: "ns", label: "Sementes por metro na linha (Ns)", step: "0.1" },
+          { key: "elinha", label: "Espaçamento entre linhas — distância lateral (m)", step: "0.01" },
           { section: "Largura Real do Terreno (Opcional — para dividir os sulcos em linhas reais)" },
           { key: "larguraFixa", label: "Largura fixa do terreno (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 2,0 ou 20,5)" }
         ],
@@ -610,9 +606,9 @@
 
           const tech = [
             { label: "Comprimento total das linhas (sulco)", value: `${fmtAuto(metrosSulco)} m` },
-            { label: "Distância entre linhas (espaçamento lateral)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` },
             { label: "Distância entre sementes na linha", value: `${fmtNum(distSementeCm, 2)} cm (${fmtNum(v.ns, 2)} sem/m)` },
-            { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(area / v.s, 4)} m²/sem)` }
+            { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(area / v.s, 4)} m²/sem)` },
+            { label: "Espaçamento entre linhas (distância lateral)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` }
           ];
 
           if (terrain && terrain.hasRealDims) {
@@ -627,7 +623,7 @@
           return {
             main: formatAreaScales(area),
             equiv: getAreaEquivalence(area, customW, customL),
-            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m | Distância lateral entre linhas: ${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm).`,
+            detail: `Comprimento total de linha (sulco): ${fmtAuto(metrosSulco)} m | Espaçamento lateral entre linhas: ${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm).`,
             tech
           };
         }
@@ -636,16 +632,16 @@
         id: "dist_x_plantas",
         num: "Fórmula 06",
         title: "Distância entre Plantas para X Plantas na Área",
-        formula: "Distância entre plantas (m) = Área (m²) ÷ (X plantas × Distância linhas em m)",
+        formula: "Distância entre plantas (m) = Área (m²) ÷ (X plantas × Espaçamento linhas em m)",
         summary: "Define a distância exata entre plantas na linha para atingir um número fechado de plantas em um terreno informado por dimensões reais (L × C) ou por área direta (m²).",
-        objective: "Planejar o espaçamento linear e lateral usando somente as medidas reais informadas.",
+        objective: "Planejar o espaçamento linear entre plantas e confirmar o espaçamento lateral entre linhas usando somente medidas reais.",
         example: { largura: "", comprimento: "", area: 200, x: 1000, elinha: 0.50 },
         inputs: [
           { key: "largura", label: "Largura do terreno (m)", step: "0.01", optional: true, placeholder: "Ex.: 20,5 (ou informe área)" },
           { key: "comprimento", label: "Comprimento do terreno (m)", step: "0.01", optional: true, placeholder: "Ex.: 15,8 (ou informe área)" },
           { key: "area", label: "Ou área direta do terreno (m²)", step: "0.1", optional: true, placeholder: "Opcional se L × C preenchidos" },
           { key: "x", label: "Quantidade desejada de plantas (X)", step: "1" },
-          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" }
+          { key: "elinha", label: "Espaçamento entre linhas — distância lateral (m)", step: "0.01" }
         ],
         customValidate: (v) => {
           const hasDims = Number.isFinite(v.largura) && v.largura > 0 && Number.isFinite(v.comprimento) && v.comprimento > 0;
@@ -665,9 +661,9 @@
             equiv: getAreaEquivalence(areaM2, hasDims ? v.largura : NaN, hasDims ? v.comprimento : NaN),
             detail: `Espaço útil por planta: ${fmtNum(espacoPlanta, 4)} m² | Densidade na linha: ${fmtNum(plantasPorMetro, 2)} plantas/m.`,
             tech: [
-              { label: "Distância entre linhas (espaçamento lateral)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` },
-              { label: "Arranjo espacial (Linha × Planta)", value: `${fmtNum(v.elinha, 2)} m × ${fmtNum(dPlanta, 2)} m` },
+              { label: "Arranjo espacial (Entrelinha × Planta)", value: `${fmtNum(v.elinha, 2)} m × ${fmtNum(dPlanta, 2)} m` },
               { label: "Densidade geral no terreno", value: `${fmtNum(v.x / areaM2, 2)} plantas/m² (${fmtInt((v.x / areaM2) * 10000)} pl/ha)` },
+              { label: "Espaçamento entre linhas (distância lateral)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` },
               ...buildRealTerrainCards(terrain, plantasPorMetro, "Plantas", { omitLateral: true, omitTotalAreaUnits: true })
             ]
           };
@@ -686,7 +682,7 @@
           { key: "peso100", label: "Peso de 100 sementes (g)", step: "0.1" },
           { section: "Cobertura de Área & Demanda do Terreno Real (Opcional)" },
           { key: "nsOpt", label: "Sementes por metro (Ns)", step: "0.1", optional: true, placeholder: "Opcional (ex.: 4)" },
-          { key: "elinhaOpt", label: "Distância entre linhas (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 0,50)" },
+          { key: "elinhaOpt", label: "Espaçamento entre linhas (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 0,50)" },
           { key: "largura", label: "Largura do terreno (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 20,5)" },
           { key: "comprimento", label: "Comprimento do terreno (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 15,8)" },
           { key: "areaTerrenoM2", label: "Ou área direta do terreno (m²)", step: "0.1", optional: true, placeholder: "Opcional" }
@@ -723,7 +719,7 @@
             });
           } else if (Number.isFinite(v.elinhaOpt) && v.elinhaOpt > 0 && !terrain) {
             tech.push({
-              label: "Distância entre linhas (espaçamento lateral)",
+              label: "Espaçamento entre linhas (distância lateral)",
               value: `${fmtNum(v.elinhaOpt, 2)} m (${fmtNum(v.elinhaOpt * 100, 0)} cm)`
             });
           }
@@ -805,6 +801,55 @@
             main: formatAreaScales(areaM2),
             equiv: getAreaEquivalence(areaM2, customW, customL),
             detail: `Estande final estimado: ${fmtInt(plantasEstabelecidas)} plantas estabelecidas em toda a área.`,
+            tech
+          };
+        }
+      },
+      {
+        id: "esp_entre_linhas",
+        num: "Fórmula 09",
+        title: "Espaçamento entre Linhas (Entrelinha) pela Área e Sementes",
+        formula: "Espaçamento entre linhas (m) = Área (m²) ÷ (Total de sementes ÷ Sementes/m)",
+        summary: "Calcula diretamente qual deve ser a distância lateral entre linhas (entrelinha) para distribuir um lote de sementes (S) em uma área definida (m²), dada a densidade de sementes por metro linear (Ns) ou distância entre sementes.",
+        objective: "Descobrir o espaçamento lateral exato entre as linhas de plantio quando você já sabe a área, o total de sementes e o espaçamento entre sementes na linha.",
+        example: { area: 5.0, s: 100, ns: 5, larguraFixa: "" },
+        inputs: [
+          { key: "area", label: "Área do terreno / canteiro (m²)", step: "0.1" },
+          { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
+          { key: "ns", label: "Sementes por metro na linha (Ns)", step: "0.1" },
+          { section: "Largura Real do Terreno (Opcional — para calcular comprimento e nº de linhas)" },
+          { key: "larguraFixa", label: "Largura fixa do terreno (m)", step: "0.01", optional: true, placeholder: "Opcional (ex.: 2,0)" }
+        ],
+        compute: (v) => {
+          const metrosSulco = v.s / v.ns;
+          const elinha = v.area / metrosSulco;
+          const distSementeCm = 100 / v.ns;
+          const sementesM2 = v.s / v.area;
+          const vWithElinha = { ...v, elinha };
+          const terrain = resolveRealTerrain(vWithElinha, v.area);
+          const customW = Number.isFinite(v.larguraFixa) && v.larguraFixa > 0 ? v.larguraFixa : NaN;
+          const customL = Number.isFinite(customW) ? (v.area / customW) : NaN;
+
+          const tech = [
+            { label: "Comprimento total das linhas (sulco)", value: `${fmtAuto(metrosSulco)} m` },
+            { label: "Distância entre sementes na linha", value: `${fmtNum(distSementeCm, 2)} cm (${fmtNum(v.ns, 2)} sem/m)` },
+            { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(v.area / v.s, 4)} m²/sem)` },
+            { label: "Espaçamento entre linhas (distância lateral)", value: `${fmtNum(elinha, 2)} m (${fmtNum(elinha * 100, 1)} cm)` }
+          ];
+
+          if (terrain && terrain.hasRealDims) {
+            tech.push(...buildRealTerrainCards(terrain, v.ns, "Sementes", {
+              omitArea: true,
+              omitLateral: true,
+              omitSulco: true,
+              omitTotalAreaUnits: true
+            }));
+          }
+
+          return {
+            main: `${fmtNum(elinha, 2)} m (${fmtNum(elinha * 100, 1)} cm) entre linhas`,
+            equiv: getAreaEquivalence(v.area, customW, customL),
+            detail: `Espaçamento lateral entre linhas calculado para ${fmtAuto(metrosSulco)} m de sulco distribuídos em ${fmtAuto(v.area)} m².`,
             tech
           };
         }
