@@ -3,539 +3,1410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cálculo de Semeadura e População de Plantas</title>
+  <meta name="theme-color" content="#14532d" />
+  <title>Cálculo de Semeadura e População de Plantas (v5)</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <meta name="theme-color" content="#15803d" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --primary: #15803d;
-      --primary-dark: #14532d;
-      --primary-light: #f0fdf4;
-      --border: #cbd5e1;
-      --accent: #ca8a04;
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --surface-2: #17233c;
+      --border: #243454;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.12);
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --radius: 12px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--text);
       line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
+
     header {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 18px 20px;
-      border-bottom: 4px solid var(--accent);
+      background: linear-gradient(135deg, #14532d 0%, #0f291e 60%, #111a2e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
     }
-    header h1 { margin: 0 0 4px 0; font-size: 1.35rem; }
-    header p { margin: 0; font-size: 0.92rem; color: #dcfce7; }
-    .container { max-width: 960px; margin: 0 auto; padding: 18px 16px 40px; }
-    .topbar {
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #86efac;
+      font-size: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: #bbf7d0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .offline-pill {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: #1e2d4d;
+    }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #166534;
+    }
+
+    .btn-ghost {
+      background: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    main {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb-bar strong {
+      color: #86efac;
+    }
+
+    .section-intro {
+      margin-bottom: 18px;
+    }
+
+    .section-intro h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .section-intro p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .card-code {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #86efac;
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .menu-card h3 {
+      font-size: 1rem;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .menu-card p {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .card-formula-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      padding: 6px 8px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .summary-header h2 {
+      font-size: 1.3rem;
+      margin-top: 6px;
+    }
+
+    .formula-box {
+      background: #09101d;
+      border: 1px solid #1e3a5f;
+      border-left: 4px solid var(--info);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      color: #7dd3fc;
+      margin: 12px 0 16px;
+      overflow-x: auto;
+    }
+
+    .summary-block {
+      margin-bottom: 14px;
+    }
+
+    .summary-block h4 {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #86efac;
+      margin-bottom: 4px;
+    }
+
+    .summary-block p, .summary-block ul {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    .summary-block ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .summary-block li {
+      margin-bottom: 4px;
+    }
+
+    .action-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
+      margin-top: 18px;
+    }
+
+    .calc-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
+
+    .calc-top h2 {
+      font-size: 1.25rem;
     }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .menu-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .menu-card:hover { transform: translateY(-2px); border-color: var(--primary); }
-    .menu-card .num { font-size: 0.78rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
-    .menu-card .title { font-size: 1.02rem; font-weight: 700; margin: 4px 0; }
-    .menu-card .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: var(--muted); }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-top: 10px;
-    }
-    .formula-banner {
-      background: var(--primary-light);
-      border-left: 4px solid var(--primary);
-      padding: 10px 14px;
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-weight: 700;
-      margin: 12px 0;
-    }
-    .fields {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
-    input {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .result-box {
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-top: 14px;
-    }
-    .result-value { font-size: 1.38rem; font-weight: 800; color: var(--primary-dark); }
-    .equiv-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #ffffff;
-      border-left: 4px solid var(--accent);
-      border-radius: 6px;
-      font-size: 0.92rem;
-    }
-    .tech-panel {
-      margin-top: 12px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .tech-panel-title {
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--primary-dark);
-      margin-bottom: 8px;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 5px;
-    }
-    .tech-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+
+    .calc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
-    .tech-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px 10px;
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    .tech-label {
-      font-size: 0.78rem;
+
+    .field-group {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.is-optional {
+      border-style: dashed;
+      border-color: #334b77;
+      background: rgba(23, 35, 60, 0.65);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .opt-tag {
+      font-size: 0.68rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid #33476b;
+      background: #0b1220;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
       color: var(--muted);
+    }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+    }
+
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-main-box {
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.45) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .result-main-box.is-error {
+      background: rgba(127, 29, 29, 0.25);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .result-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #86efac;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .result-sub {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .result-equiv-box {
+      background: var(--info-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .result-equiv-box h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+
+    .equiv-scales {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .scale-chip {
+      background: #0b1220;
+      border: 1px solid #26436e;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      color: #e0f2fe;
       font-weight: 600;
     }
-    .tech-val {
-      font-size: 0.95rem;
+
+    .equiv-layouts {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    .result-details-box {
+      background: #0d1628;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .result-details-box ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .result-details-box li {
+      margin-bottom: 4px;
+    }
+
+    .tech-panel {
+      background: #0b1324;
+      border: 1px solid #273b63;
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .tech-panel h4 {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #86efac;
+      margin-bottom: 12px;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .tech-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .tech-card-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .tech-card-val {
+      font-size: 0.98rem;
       font-weight: 700;
-      color: var(--ink);
+      color: #f8fafc;
+    }
+
+    .tech-card-sub {
+      font-size: 0.74rem;
+      color: #93c5fd;
       margin-top: 2px;
     }
-    .hidden { display: none; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
+    }
+
+    @media (max-width: 600px) {
+      .result-value {
+        font-size: 1.25rem;
+      }
+      main {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>Cálculo de Semeadura e População de Plantas</h1>
-    <p>Aplicativo web offline (PWA) para regulagem, estoque por peso, área plantável e arranjo espacial</p>
-  </header>
-
-  <div class="container">
-    <div class="topbar">
-      <div id="breadcrumb"><strong>Menu Principal</strong></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" id="btnHome" onclick="showMenu()">Voltar ao Menu Principal</button>
-        <button class="btn btn-primary hidden" id="btnOpenCalc" onclick="openCalcTab()">Abrir Aba Calcular</button>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">v5</div>
+        <div>
+          <h1>Cálculo de Semeadura e População de Plantas</h1>
+          <p>Regulagem agrícola, estande, espaçamento linear, peso de lote e geometria do terreno</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="offlineStatus" class="offline-pill">PWA Offline Pronto</span>
+        <button type="button" id="btnHome" class="btn hidden" onclick="showMenu()">Menu Principal</button>
       </div>
     </div>
+  </header>
 
+  <main>
+    <div id="breadcrumb" class="breadcrumb-bar">
+      <span>Navegação: <strong>Menu Principal (8 Fórmulas)</strong></span>
+      <span>Escalas: m² • ha (10.000 m²) • alq. (2,42 ha)</span>
+    </div>
+
+    <!-- VIEW 1: MENU PRINCIPAL -->
     <section id="viewMenu">
-      <div class="grid" id="menuGrid"></div>
+      <div class="section-intro">
+        <h2>Selecione uma Fórmula de Cálculo</h2>
+        <p>Escolha uma das 8 operações abaixo para visualizar o resumo técnico e realizar cálculos em tempo real com suporte a dimensões arbitrárias e escalas de área.</p>
+      </div>
+      <div id="menuGrid" class="menu-grid"></div>
     </section>
 
-    <section id="viewSummary" class="panel hidden">
-      <div id="summaryContent"></div>
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="openCalcTab()">Calcular com Esta Fórmula</button>
-        <button class="btn" onclick="showMenu()">Voltar ao Menu Principal</button>
-      </div>
-    </section>
-
-    <section id="viewCalc" class="panel hidden">
-      <h2 id="calcTitle" style="margin-top:0;"></h2>
-      <div class="formula-banner" id="calcFormula"></div>
-      <div style="margin-bottom:10px;">
-        <button class="btn" onclick="fillExample()">Carregar Exemplo</button>
-        <button class="btn" onclick="showSummaryTab()">Ver Resumo da Fórmula</button>
-      </div>
-      <div class="fields" id="calcFields"></div>
-      <div class="result-box" id="calcResult">
-        <div style="font-size:0.85rem;font-weight:600;color:var(--muted);">Resultado Principal:</div>
-        <div class="result-value" id="resultMain">—</div>
-        <div id="resultEquiv" class="equiv-box hidden"></div>
-        <div id="resultDetails" style="margin-top:8px;font-size:0.9rem;color:var(--muted);"></div>
-        <div id="resultTechPanel" class="tech-panel hidden">
-          <div class="tech-panel-title">Dados Gerais do Resultado Técnico</div>
-          <div id="resultTechGrid" class="tech-grid"></div>
+    <!-- VIEW 2: ABA DE RESUMO -->
+    <section id="viewSummary" class="hidden">
+      <div class="panel">
+        <div id="summaryContent"></div>
+        <div class="action-row">
+          <button type="button" id="btnOpenCalc" class="btn btn-primary" onclick="openCalcTab()">Abrir Calculadora</button>
+          <button type="button" class="btn" onclick="showMenu()">Voltar ao Menu</button>
         </div>
       </div>
     </section>
-  </div>
+
+    <!-- VIEW 3: ABA CALCULAR -->
+    <section id="viewCalc" class="hidden">
+      <div class="panel">
+        <div class="calc-top">
+          <div>
+            <span id="calcCodeBadge" class="card-code">Fórmula</span>
+            <h2 id="calcTitle">Título da Fórmula</h2>
+            <div id="calcFormula" class="formula-box">Fórmula</div>
+          </div>
+          <div class="calc-toolbar">
+            <button type="button" class="btn btn-primary" onclick="fillExample()">Carregar Exemplo</button>
+            <button type="button" class="btn" onclick="showSummaryTab()">Ver Resumo</button>
+            <button type="button" class="btn btn-ghost" onclick="showMenu()">Menu</button>
+          </div>
+        </div>
+
+        <div id="calcFields" class="fields-grid"></div>
+
+        <div class="results-stack">
+          <div id="resultMain" class="result-main-box"></div>
+          <div id="resultEquiv" class="result-equiv-box hidden"></div>
+          <div id="resultDetails" class="result-details-box"></div>
+          <div id="resultTechPanel" class="tech-panel hidden">
+            <h4>Dados Gerais do Resultado Técnico &amp; Terreno</h4>
+            <div id="resultTechGrid" class="tech-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Cálculo de Semeadura e População de Plantas • Versão 5 • Operação 100% Offline (pt-BR)
+  </footer>
 
   <script>
-    function fmtNum(val, dec = 1) {
+    const ALQUEIRE_HA = 2.42;
+    const ALQUEIRE_M2 = 24200;
+
+    function fmtNum(val, dec = 2) {
+      if (val === null || val === undefined || !isFinite(val)) return "-";
       return Number(val).toLocaleString("pt-BR", {
         minimumFractionDigits: dec,
         maximumFractionDigits: dec
       });
     }
 
-    function fmtInt(val) {
-      return Math.round(Number(val)).toLocaleString("pt-BR");
+    function fmtAuto(val) {
+      if (val === null || val === undefined || !isFinite(val)) return "-";
+      const abs = Math.abs(val);
+      if (abs === 0) return "0";
+      if (abs >= 1000) return fmtNum(val, 2);
+      if (abs >= 10) return fmtNum(val, 2);
+      if (abs >= 1) return fmtNum(val, 3);
+      return fmtNum(val, 4);
     }
 
-    function getAreaLayouts(areaM2) {
-      if (!Number.isFinite(areaM2) || areaM2 <= 0) return [];
-      const widths = [5, 10, 15, 20, 25, 30, 50, 100];
-      const layouts = [];
-      for (const w of widths) {
-        const len = areaM2 / w;
-        if (len >= 2 && len <= 500) {
-          layouts.push({ width: w, length: len });
+    function fmtInt(val) {
+      if (val === null || val === undefined || !isFinite(val)) return "-";
+      return Math.round(val).toLocaleString("pt-BR");
+    }
+
+    function formatAreaScales(areaM2) {
+      if (!isFinite(areaM2) || areaM2 <= 0) {
+        return { m2: "-", ha: "-", alq: "-", text: "-" };
+      }
+      const ha = areaM2 / 10000;
+      const alq = ha / ALQUEIRE_HA;
+      const m2Str = `${fmtAuto(areaM2)} m²`;
+      const haStr = `${fmtNum(ha, 4)} ha`;
+      const alqStr = `${fmtNum(alq, 4)} alq. (2,42 ha)`;
+      return {
+        m2: m2Str,
+        ha: haStr,
+        alq: alqStr,
+        text: `${m2Str} | ${haStr} | ${alqStr}`
+      };
+    }
+
+    function getDynamicLayouts(areaM2) {
+      if (!isFinite(areaM2) || areaM2 <= 0) return [];
+      const sideSq = Math.sqrt(areaM2);
+      const w21 = Math.sqrt(areaM2 / 2);
+      const l21 = w21 * 2;
+      const w41 = Math.sqrt(areaM2 / 4);
+      const l41 = w41 * 4;
+      return [
+        {
+          label: "Talhão Quadrado (1:1)",
+          largura: sideSq,
+          comprimento: sideSq,
+          text: `${fmtAuto(sideSq)} m × ${fmtAuto(sideSq)} m`
+        },
+        {
+          label: "Talhão Retangular (1:2)",
+          largura: w21,
+          comprimento: l21,
+          text: `${fmtAuto(w21)} m × ${fmtAuto(l21)} m`
+        },
+        {
+          label: "Faixa Alongada (1:4)",
+          largura: w41,
+          comprimento: l41,
+          text: `${fmtAuto(w41)} m × ${fmtAuto(l41)} m`
+        }
+      ];
+    }
+
+    function getAreaEquivalence(areaM2, customW, customL) {
+      if (!isFinite(areaM2) || areaM2 <= 0) return null;
+      const scales = formatAreaScales(areaM2);
+      const hasCustom = isFinite(customW) && customW > 0 && isFinite(customL) && customL > 0;
+      const layouts = getDynamicLayouts(areaM2);
+      const exactDim = hasCustom ? `${fmtAuto(customW)} m × ${fmtAuto(customL)} m` : null;
+      return {
+        areaM2,
+        scales,
+        hasCustom,
+        exactDim,
+        layouts
+      };
+    }
+
+    function resolveTerrain(v, derivedAreaM2) {
+      const w = isFinite(v.largura) && v.largura > 0 ? v.largura : (isFinite(v.larguraFixa) && v.larguraFixa > 0 ? v.larguraFixa : NaN);
+      const l = isFinite(v.comprimento) && v.comprimento > 0 ? v.comprimento : NaN;
+      const directArea = isFinite(v.areaTerrenoM2) && v.areaTerrenoM2 > 0
+        ? v.areaTerrenoM2
+        : (isFinite(v.area) && v.area > 0 ? v.area : NaN);
+
+      let areaM2 = NaN;
+      let largura = NaN;
+      let comprimento = NaN;
+      let source = "none";
+
+      if (isFinite(w) && isFinite(l)) {
+        largura = w;
+        comprimento = l;
+        areaM2 = w * l;
+        source = "dimensions";
+      } else if (isFinite(directArea)) {
+        areaM2 = directArea;
+        source = "direct_area";
+        if (isFinite(w)) {
+          largura = w;
+          comprimento = areaM2 / w;
+          source = "area_plus_width";
+        }
+      } else if (isFinite(derivedAreaM2) && derivedAreaM2 > 0) {
+        areaM2 = derivedAreaM2;
+        source = "derived";
+        if (isFinite(w)) {
+          largura = w;
+          comprimento = areaM2 / w;
+          source = "derived_plus_width";
         }
       }
-      return layouts;
+
+      if (!isFinite(areaM2) || areaM2 <= 0) {
+        return { active: false };
+      }
+
+      const elinhaM = isFinite(v.elinha) && v.elinha > 0
+        ? v.elinha
+        : (isFinite(v.elinhaOpt) && v.elinhaOpt > 0 ? v.elinhaOpt : NaN);
+
+      let sulcoLinearTotalM = NaN;
+      let numLinhas = NaN;
+      let numEntrelinhas = NaN;
+      let compLinhaM = NaN;
+
+      if (isFinite(elinhaM) && elinhaM > 0) {
+        sulcoLinearTotalM = areaM2 / elinhaM;
+        if (isFinite(largura) && isFinite(comprimento)) {
+          numLinhas = largura / elinhaM;
+          numEntrelinhas = Math.max(0, numLinhas - 1);
+          compLinhaM = comprimento;
+        } else {
+          const sqSide = Math.sqrt(areaM2);
+          numLinhas = sqSide / elinhaM;
+          numEntrelinhas = Math.max(0, numLinhas - 1);
+          compLinhaM = sqSide;
+        }
+      }
+
+      return {
+        active: true,
+        source,
+        areaM2,
+        areaHa: areaM2 / 10000,
+        areaAlq: (areaM2 / 10000) / ALQUEIRE_HA,
+        largura,
+        comprimento,
+        elinhaM,
+        sulcoLinearTotalM,
+        numLinhas,
+        numEntrelinhas,
+        compLinhaM
+      };
     }
 
-    function getAreaEquivalence(areaM2) {
-      if (!Number.isFinite(areaM2) || areaM2 <= 0) return "";
-      const layouts = getAreaLayouts(areaM2);
-      const suggestions = layouts.slice(0, 4).map((l) => {
-        const lenStr = Number.isInteger(l.length) ? String(l.length) : fmtNum(l.length, 1);
-        return `${l.width}m × ${lenStr}m`;
+    function buildTerrainCards(terrain, extras = []) {
+      if (!terrain || !terrain.active) return [];
+      const cards = [];
+
+      cards.push({
+        label: "Área do Terreno (m²)",
+        value: `${fmtAuto(terrain.areaM2)} m²`,
+        sub: `${fmtNum(terrain.areaHa, 4)} ha • ${fmtNum(terrain.areaAlq, 4)} alq.`
       });
-      const side = Math.sqrt(areaM2);
-      const sideStr = fmtNum(side, 1);
-      const topList = suggestions.join("  |  ");
-      return `<strong>Equivalência de área (${fmtNum(areaM2, 1)} m²):</strong> ${topList ? `${topList} (ou quadrado aprox. ${sideStr}m × ${sideStr}m)` : `Quadrado aprox. ${sideStr}m × ${sideStr}m`}.`;
+
+      if (isFinite(terrain.largura) && isFinite(terrain.comprimento)) {
+        cards.push({
+          label: "Dimensões do Talhão (L × C)",
+          value: `${fmtAuto(terrain.largura)} m × ${fmtAuto(terrain.comprimento)} m`,
+          sub: terrain.source === "dimensions" ? "Dimensões reais informadas" : "Comprimento calculado pela largura fixada"
+        });
+      } else {
+        const refSide = Math.sqrt(terrain.areaM2);
+        cards.push({
+          label: "Equivalência Geométrica (1:1)",
+          value: `${fmtAuto(refSide)} m × ${fmtAuto(refSide)} m`,
+          sub: "Referência quadrada equivalente"
+        });
+      }
+
+      if (isFinite(terrain.sulcoLinearTotalM)) {
+        cards.push({
+          label: "Comprimento Total de Sulcos",
+          value: `${fmtAuto(terrain.sulcoLinearTotalM)} m`,
+          sub: `Espaçamento entre linhas: ${fmtAuto(terrain.elinhaM)} m`
+        });
+      }
+
+      if (isFinite(terrain.numLinhas)) {
+        const isEst = !(isFinite(terrain.largura) && isFinite(terrain.comprimento));
+        cards.push({
+          label: isEst ? "Linhas Estimadas (Ref. 1:1)" : "Linhas / Entrelinhas no Talhão",
+          value: `${fmtAuto(terrain.numLinhas)} linhas`,
+          sub: `${fmtAuto(terrain.numEntrelinhas)} entrelinhas de ${fmtAuto(terrain.compLinhaM)} m`
+        });
+      }
+
+      for (const item of extras) {
+        if (item && item.label && item.value) {
+          cards.push(item);
+        }
+      }
+
+      return cards;
     }
+
+    const TERRAIN_OPTIONAL_FIELDS = [
+      {
+        key: "largura",
+        label: "Largura do Terreno (m)",
+        step: "any",
+        min: 0,
+        optional: true,
+        hint: "Opcional. Ex.: 20,5 m (sentido transversal às linhas)"
+      },
+      {
+        key: "comprimento",
+        label: "Comprimento do Terreno (m)",
+        step: "any",
+        min: 0,
+        optional: true,
+        hint: "Opcional. Ex.: 15,8 m (comprimento de cada linha)"
+      },
+      {
+        key: "areaTerrenoM2",
+        label: "Área Direta do Terreno (m²)",
+        step: "any",
+        min: 0,
+        optional: true,
+        hint: "Opcional. Usado se L × C não forem preenchidos"
+      }
+    ];
 
     const FORMULAS = [
       {
         id: "np",
-        num: "Fórmula 01",
-        title: "Plantas por Metro Linear (Np)",
-        formula: "Np = (População/ha × Espaçamento em m) ÷ 10.000",
-        summary: "Converte a população desejada por hectare (10.000 m²) e o espaçamento entre linhas na quantidade de plantas que devem ficar em cada metro de sulco.",
-        objective: "Definir a meta de plantas por metro para regular a semeadura conforme o espaçamento entre linhas.",
-        example: { pop: 300000, esp: 0.45 },
-        inputs: [
-          { key: "pop", label: "População alvo (plantas/ha)", step: "1000" },
-          { key: "esp", label: "Espaçamento entre linhas (m)", step: "0.01" }
+        code: "Fórmula 01",
+        title: "Número de Plantas por Metro Linear (Np)",
+        shortDesc: "Calcula quantas plantas desejadas devem existir por metro linear de sulco a partir da população por hectare e do espaçamento entre linhas.",
+        formulaText: "Np = (Pop × Elinha) / 10.000",
+        objective: "Determinar o estande final de plantas por metro linear para atingir a população-alvo por hectare.",
+        notes: [
+          "Pop: População final desejada (plantas/ha).",
+          "Elinha: Espaçamento entre linhas de semeadura (metros).",
+          "Opcionalmente, informe dimensões ou área do terreno para projetar o total de plantas no talhão."
         ],
-        compute: (v) => {
-          const np = (v.pop * v.esp) / 10000;
-          const metrosHa = 10000 / v.esp;
-          const distPlantasCm = 100 / np;
-          const areaPlantaM2 = 10000 / v.pop;
-          const plantasM2 = v.pop / 10000;
-          const linhas100m = 100 / v.esp;
+        inputs: [
+          { key: "pop", label: "População Desejada (plantas/ha)", step: "any", min: 0.0001, hint: "Ex.: 65.000 plantas/ha" },
+          { key: "elinha", label: "Espaçamento entre Linhas (m)", step: "any", min: 0.0001, hint: "Ex.: 0,50 m (50 cm)" },
+          { section: "Dimensões ou Área do Terreno (Opcional)" },
+          ...TERRAIN_OPTIONAL_FIELDS
+        ],
+        example: {
+          pop: 65000,
+          elinha: 0.5,
+          largura: 20.5,
+          comprimento: 15.8,
+          areaTerrenoM2: ""
+        },
+        compute(v) {
+          const np = (v.pop * v.elinha) / 10000;
+          const espEntrePlantasCm = np > 0 ? (100 / np) : NaN;
+          const terrain = resolveTerrain(v, NaN);
+          const extras = [];
+          if (terrain.active) {
+            const totalPlantasTerreno = np * terrain.sulcoLinearTotalM;
+            const plantasPorLinha = np * terrain.compLinhaM;
+            extras.push({
+              label: "Total de Plantas no Terreno",
+              value: `${fmtInt(totalPlantasTerreno)} plantas`,
+              sub: `${fmtAuto(plantasPorLinha)} plantas por linha`
+            });
+          }
           return {
-            main: `${fmtNum(np, 2)} plantas/m`,
-            detail: `Meta de estande estabelecido para espaçamento entre linhas de ${fmtNum(v.esp, 2)} m (${fmtNum(v.esp * 100, 0)} cm).`,
-            tech: [
-              { label: "Distância entre plantas na linha", value: `${fmtNum(distPlantasCm, 2)} cm (${fmtNum(1 / np, 3)} m)` },
-              { label: "Distância entre linhas (entrelinha)", value: `${fmtNum(v.esp, 2)} m (${fmtNum(v.esp * 100, 0)} cm)` },
-              { label: "Metros lineares de sulco/ha", value: `${fmtNum(metrosHa, 1)} m/ha` },
-              { label: "Linhas em talhão de 100 m de largura", value: `${fmtNum(linhas100m, 1)} linhas (${fmtNum(Math.max(0, linhas100m - 1), 1)} entrelinhas)` },
-              { label: "Densidade por metro quadrado", value: `${fmtNum(plantasM2, 2)} plantas/m²` },
-              { label: "Área útil por planta", value: `${fmtNum(areaPlantaM2, 4)} m² (${fmtNum(areaPlantaM2 * 10000, 1)} cm²)` }
-            ]
+            mainKicker: "Estande Final por Metro Linear",
+            mainValue: `${fmtAuto(np)} plantas/m`,
+            mainSub: `Espaçamento médio entre plantas na linha: ${fmtAuto(espEntrePlantasCm)} cm`,
+            areaM2: terrain.active ? terrain.areaM2 : NaN,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `População-alvo: ${fmtInt(v.pop)} plantas/ha (${fmtAuto(v.pop / 10000)} plantas/m²).`,
+              `Espaçamento entre linhas: ${fmtAuto(v.elinha)} m (${fmtAuto(v.elinha * 100)} cm).`,
+              `Metros lineares de sulco por hectare: ${fmtAuto(10000 / v.elinha)} m/ha.`
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "ns_germ",
-        num: "Fórmula 02",
-        title: "Sementes por Metro com Germinação (Ns)",
-        formula: "Ns = Np ÷ Germinação (decimal)",
-        summary: "Ajusta o número de sementes por metro para compensar sementes que não germinam de acordo com o teste de laboratório.",
-        objective: "Garantir que o número de sementes viáveis distribuídas por metro atinja a meta de plantas.",
-        example: { np: 13.5, germ: 0.90 },
-        inputs: [
-          { key: "np", label: "Plantas desejadas por metro (Np)", step: "0.1" },
-          { key: "germ", label: "Germinação (decimal, ex.: 0,90)", step: "0.01" }
+        code: "Fórmula 02",
+        title: "Sementes por Metro pela Germinação (Ns)",
+        shortDesc: "Corrige o número de plantas desejadas por metro linear pelo poder germinativo do lote de sementes.",
+        formulaText: "Ns = (Np × 100) / Germ",
+        objective: "Compensar as sementes não germináveis para garantir o estande planejado no sulco.",
+        notes: [
+          "Np: Número de plantas desejadas por metro linear.",
+          "Germ: Percentual de germinação do lote (%).",
+          "Suporta projeção opcional para área ou dimensões reais do talhão."
         ],
-        compute: (v) => {
-          const ns = v.np / v.germ;
-          const sementesExtrasM = ns - v.np;
-          const acrescimoPct = ((1 / v.germ) - 1) * 100;
-          const distSementeCm = 100 / ns;
-          const distPlantaCm = 100 / v.np;
+        inputs: [
+          { key: "np", label: "Plantas Desejadas por Metro (Np)", step: "any", min: 0.0001, hint: "Ex.: 3,25 plantas/m" },
+          { key: "germ", label: "Poder Germinativo (%)", step: "any", min: 0.01, max: 100, hint: "Ex.: 92%" },
+          { section: "Dimensões ou Área do Terreno (Opcional)" },
+          { key: "elinhaOpt", label: "Espaçamento entre Linhas (m)", step: "any", min: 0, optional: true, hint: "Opcional para calcular sulcos e sementes no terreno" },
+          ...TERRAIN_OPTIONAL_FIELDS
+        ],
+        example: {
+          np: 3.25,
+          germ: 92,
+          elinhaOpt: 0.5,
+          largura: 20.5,
+          comprimento: 15.8,
+          areaTerrenoM2: ""
+        },
+        compute(v) {
+          const ns = (v.np * 100) / v.germ;
+          const espSementeCm = ns > 0 ? (100 / ns) : NaN;
+          const terrain = resolveTerrain(v, NaN);
+          const extras = [];
+          if (terrain.active && isFinite(terrain.sulcoLinearTotalM)) {
+            const totalSementes = ns * terrain.sulcoLinearTotalM;
+            const semPorLinha = ns * terrain.compLinhaM;
+            extras.push({
+              label: "Sementes Necessárias no Terreno",
+              value: `${fmtInt(totalSementes)} sementes`,
+              sub: `${fmtAuto(semPorLinha)} sementes por linha`
+            });
+          }
           return {
-            main: `${fmtNum(ns, 2)} sementes/m`,
-            detail: `Compensação aplicada para germinação de ${fmtNum(v.germ * 100, 1)}% (${fmtNum((1 - v.germ) * 100, 1)}% de sementes não germináveis).`,
-            tech: [
-              { label: "Espaçamento médio entre sementes", value: `${fmtNum(distSementeCm, 2)} cm` },
-              { label: "Espaçamento final esperado entre plantas", value: `${fmtNum(distPlantaCm, 2)} cm` },
-              { label: "Sementes extras de compensação", value: `+${fmtNum(sementesExtrasM, 2)} sem/m (+${fmtNum(acrescimoPct, 1)}%)` },
-              { label: "Sementes a cada 10 m de linha", value: `${fmtNum(ns * 10, 1)} sementes` },
-              { label: "Sementes a cada 100 m de linha", value: `${fmtInt(ns * 100)} sementes` },
-              { label: "Plantas viáveis esperadas em 100 m", value: `${fmtInt(v.np * 100)} plantas` }
-            ]
+            mainKicker: "Regulagem de Distribuição (Germinação)",
+            mainValue: `${fmtAuto(ns)} sementes/m`,
+            mainSub: `Distância média entre sementes: ${fmtAuto(espSementeCm)} cm`,
+            areaM2: terrain.active ? terrain.areaM2 : NaN,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `Estande desejado: ${fmtAuto(v.np)} plantas/m.`,
+              `Germinação informada: ${fmtAuto(v.germ)}% (acréscimo de ${fmtAuto(((100 / v.germ) - 1) * 100)}% sobre Np).`,
+              isFinite(v.elinhaOpt) && v.elinhaOpt > 0
+                ? `Estimativa por hectare: ${fmtInt((ns * 10000) / v.elinhaOpt)} sementes/ha.`
+                : "Informe o espaçamento entre linhas opcional para estimar sementes/ha e no terreno."
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "ns_campo",
-        num: "Fórmula 03",
-        title: "Sementes por Metro com Campo (G × Ec)",
-        formula: "Ns = Np ÷ (Germinação × Eficiência de campo)",
-        summary: "Combina a germinação de laboratório com a eficiência de emergência real no solo (crosta, pragas, profundidade e umidade).",
-        objective: "Evitar falhas no estande final aplicando um fator de segurança realista no denominador.",
-        example: { np: 13.5, germ: 0.90, ec: 0.92 },
-        inputs: [
-          { key: "np", label: "Plantas desejadas por metro (Np)", step: "0.1" },
-          { key: "germ", label: "Germinação de laboratório (decimal)", step: "0.01" },
-          { key: "ec", label: "Eficiência de emergência em campo (decimal)", step: "0.01" }
+        code: "Fórmula 03",
+        title: "Sementes por Metro com Eficiência de Campo (Ns)",
+        shortDesc: "Calcula a densidade de semeadura considerando germinação, pureza/vigor e eficiência operacional de campo.",
+        formulaText: "Ns = (Np × 10.000) / (Germ × Ec)",
+        objective: "Ajustar a semeadora considerando perdas reais de emergência, pragas iniciais, patinagem e pureza.",
+        notes: [
+          "Np: Plantas desejadas por metro linear.",
+          "Germ: Germinação (%).",
+          "Ec: Eficiência de campo / emergência (%)."
         ],
-        compute: (v) => {
-          const fator = v.germ * v.ec;
-          const ns = v.np / fator;
-          const perdaTotalPct = (1 - fator) * 100;
-          const sementesExtrasM = ns - v.np;
-          const acrescimoPct = ((1 / fator) - 1) * 100;
-          const distSementeCm = 100 / ns;
+        inputs: [
+          { key: "np", label: "Plantas Desejadas por Metro (Np)", step: "any", min: 0.0001, hint: "Ex.: 3,25 plantas/m" },
+          { key: "germ", label: "Germinação (%)", step: "any", min: 0.01, max: 100, hint: "Ex.: 92%" },
+          { key: "ec", label: "Eficiência de Campo (%)", step: "any", min: 0.01, max: 100, hint: "Ex.: 90%" },
+          { section: "Dimensões ou Área do Terreno (Opcional)" },
+          { key: "elinhaOpt", label: "Espaçamento entre Linhas (m)", step: "any", min: 0, optional: true, hint: "Opcional para calcular sulcos e sementes no terreno" },
+          ...TERRAIN_OPTIONAL_FIELDS
+        ],
+        example: {
+          np: 3.25,
+          germ: 92,
+          ec: 90,
+          elinhaOpt: 0.5,
+          largura: 20.5,
+          comprimento: 15.8,
+          areaTerrenoM2: ""
+        },
+        compute(v) {
+          const ns = (v.np * 10000) / (v.germ * v.ec);
+          const fatorTotal = (v.germ * v.ec) / 100;
+          const espSementeCm = ns > 0 ? (100 / ns) : NaN;
+          const terrain = resolveTerrain(v, NaN);
+          const extras = [];
+          if (terrain.active && isFinite(terrain.sulcoLinearTotalM)) {
+            const totalSementes = ns * terrain.sulcoLinearTotalM;
+            const semPorLinha = ns * terrain.compLinhaM;
+            extras.push({
+              label: "Sementes Ajustadas no Terreno",
+              value: `${fmtInt(totalSementes)} sementes`,
+              sub: `${fmtAuto(semPorLinha)} sementes por linha`
+            });
+          }
           return {
-            main: `${fmtNum(ns, 2)} sementes/m`,
-            detail: `Aproveitamento combinado (G × Ec): ${fmtNum(fator * 100, 1)}% | Perda total prevista: ${fmtNum(perdaTotalPct, 1)}%.`,
-            tech: [
-              { label: "Fator combinado (G × Ec)", value: `${fmtNum(fator, 4)} (${fmtNum(fator * 100, 1)}%)` },
-              { label: "Espaçamento médio entre sementes", value: `${fmtNum(distSementeCm, 2)} cm` },
-              { label: "Sementes extras de segurança", value: `+${fmtNum(sementesExtrasM, 2)} sem/m (+${fmtNum(acrescimoPct, 1)}%)` },
-              { label: "Perda total estimada (lab + campo)", value: `${fmtNum(perdaTotalPct, 1)}% (${fmtNum(sementesExtrasM, 2)} sem/m)` },
-              { label: "Sementes distribuídas em 100 m", value: `${fmtInt(ns * 100)} sementes` },
-              { label: "Plantas estabelecidas em 100 m", value: `${fmtInt(v.np * 100)} plantas` }
-            ]
+            mainKicker: "Regulagem Ajustada de Campo",
+            mainValue: `${fmtAuto(ns)} sementes/m`,
+            mainSub: `Aproveitamento combinado (Germ × Ec): ${fmtAuto(fatorTotal)}% • Distância: ${fmtAuto(espSementeCm)} cm`,
+            areaM2: terrain.active ? terrain.areaM2 : NaN,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `Estande-alvo: ${fmtAuto(v.np)} plantas/m.`,
+              `Germinação: ${fmtAuto(v.germ)}% | Eficiência de campo: ${fmtAuto(v.ec)}%.`,
+              isFinite(v.elinhaOpt) && v.elinhaOpt > 0
+                ? `Densidade por hectare: ${fmtInt((ns * 10000) / v.elinhaOpt)} sementes/ha.`
+                : "Informe o espaçamento entre linhas opcional para estimar sementes/ha e no terreno."
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "esp_linear",
-        num: "Fórmula 04",
+        code: "Fórmula 04",
         title: "Espaçamento Linear entre Sementes (cm)",
-        formula: "d (cm) = 100 ÷ Sementes por metro (Ns)",
-        summary: "Transforma a densidade de sementes por metro linear na distância média em centímetros entre uma semente e outra no sulco.",
-        objective: "Facilitar a conferência visual e mecânica da distribuição de sementes na linha.",
-        example: { ns: 15 },
-        inputs: [
-          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" }
+        shortDesc: "Converte a quantidade de sementes ou plantas por metro linear na distância exata em centímetros entre cada unidade no sulco.",
+        formulaText: "Esp (cm) = 100 / Ns",
+        objective: "Facilitar a conferência física na abertura do sulco com trena ou régua durante a regulagem da semeadora.",
+        notes: [
+          "Ns: Número de sementes (ou plantas) por metro linear.",
+          "Resultado expresso em centímetros (cm) e milímetros (mm)."
         ],
-        compute: (v) => {
-          const dCm = 100 / v.ns;
-          const dMm = dCm * 10;
-          const dM = dCm / 100;
+        inputs: [
+          { key: "ns", label: "Sementes ou Plantas por Metro (Ns)", step: "any", min: 0.0001, hint: "Ex.: 3,92 sementes/m" },
+          { section: "Dimensões ou Área do Terreno (Opcional)" },
+          { key: "elinhaOpt", label: "Espaçamento entre Linhas (m)", step: "any", min: 0, optional: true, hint: "Opcional para estimar população e total no talhão" },
+          ...TERRAIN_OPTIONAL_FIELDS
+        ],
+        example: {
+          ns: 3.92,
+          elinhaOpt: 0.5,
+          largura: 20.5,
+          comprimento: 15.8,
+          areaTerrenoM2: ""
+        },
+        compute(v) {
+          const espCm = 100 / v.ns;
+          const espMm = espCm * 10;
+          const terrain = resolveTerrain(v, NaN);
+          const extras = [];
+          if (terrain.active && isFinite(terrain.sulcoLinearTotalM)) {
+            const totalUnid = v.ns * terrain.sulcoLinearTotalM;
+            extras.push({
+              label: "Total de Unidades no Terreno",
+              value: `${fmtInt(totalUnid)} unid.`,
+              sub: `${fmtAuto(v.ns * terrain.compLinhaM)} unid. por linha`
+            });
+          }
           return {
-            main: `${fmtNum(dCm, 2)} cm entre sementes`,
-            detail: `Equivale a ${fmtNum(v.ns, 2)} sementes distribuídas em 100 cm (1 metro linear).`,
-            tech: [
-              { label: "Distância em milímetros / metros", value: `${fmtNum(dMm, 1)} mm  |  ${fmtNum(dM, 3)} m` },
-              { label: "Amostra de conferência em 2 m", value: `${fmtNum(v.ns * 2, 1)} sementes` },
-              { label: "Amostra de conferência em 5 m", value: `${fmtNum(v.ns * 5, 1)} sementes` },
-              { label: "Amostra de conferência em 10 m", value: `${fmtNum(v.ns * 10, 1)} sementes` }
-            ]
+            mainKicker: "Distância Física no Sulco",
+            mainValue: `${fmtAuto(espCm)} cm`,
+            mainSub: `Equivalente a ${fmtAuto(espMm)} mm ou ${fmtAuto(espCm / 100)} m entre sementes`,
+            areaM2: terrain.active ? terrain.areaM2 : NaN,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `Densidade linear: ${fmtAuto(v.ns)} sementes/m.`,
+              `Em 10 metros de sulco devem ser encontradas aproximadamente ${fmtAuto(v.ns * 10)} sementes.`,
+              isFinite(v.elinhaOpt) && v.elinhaOpt > 0
+                ? `Densidade superficial equivalente: ${fmtInt((v.ns * 10000) / v.elinhaOpt)} unid./ha.`
+                : "Informe o espaçamento entre linhas opcional para calcular densidade por área."
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "area_m2_estoque",
-        num: "Fórmula 05",
-        title: "Área Plantável com S Sementes (m²)",
-        formula: "Área (m²) = (Total de sementes ÷ Sementes/m) × Espaçamento linhas (m)",
-        summary: "Calcula quantos metros quadrados você consegue plantar com um lote fechado de sementes na regulagem escolhida, detalhando linhas, entrelinhas, espaçamentos e dimensões equivalentes.",
-        objective: "Dimensionar áreas em m² e obter o plano completo de sulcos, entrelinhas e medidas de terreno a partir de um lote de sementes.",
-        example: { s: 3120, ns: 4, elinha: 0.50 },
-        inputs: [
-          { key: "s", label: "Total de sementes disponíveis (S)", step: "1" },
-          { key: "ns", label: "Sementes por metro (Ns)", step: "0.1" },
-          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" }
+        code: "Fórmula 05",
+        title: "Área Plantável em m² pelo Estoque de Sementes",
+        shortDesc: "Calcula a área real plantável (m², ha e alqueires) a partir do estoque total de sementes, sementes/m e espaçamento entre linhas.",
+        formulaText: "Área (m²) = (S / Ns) × Elinha",
+        objective: "Determinar exatamente quanto terreno um lote conhecido de sementes cobre, com opção de fixar a largura do talhão.",
+        notes: [
+          "S: Quantidade total de sementes disponíveis no estoque.",
+          "Ns: Densidade de semeadura (sementes/m).",
+          "Elinha: Distância entre linhas (m).",
+          "Largura Fixa (opcional): calcula automaticamente o comprimento necessário do talhão e o número de linhas."
         ],
-        compute: (v) => {
-          const metrosSulco = v.s / v.ns;
-          const area = metrosSulco * v.elinha;
-          const distSementeCm = 100 / v.ns;
-          const sementesM2 = v.s / area;
-          const layouts = getAreaLayouts(area);
-          const refLayout = layouts.find((l) => l.width === 10) || layouts[0] || { width: Math.sqrt(area), length: Math.sqrt(area) };
-          const numLinhasRef = refLayout.width / v.elinha;
-          const numEntrelinhasRef = Math.max(0, numLinhasRef - 1);
-          const semPorLinhaRef = refLayout.length * v.ns;
-
+        inputs: [
+          { key: "s", label: "Estoque Total de Sementes (S)", step: "any", min: 0.0001, hint: "Ex.: 2.540 sementes" },
+          { key: "ns", label: "Sementes por Metro Linear (Ns)", step: "any", min: 0.0001, hint: "Ex.: 3,92 sementes/m" },
+          { key: "elinha", label: "Espaçamento entre Linhas (m)", step: "any", min: 0.0001, hint: "Ex.: 0,50 m" },
+          { section: "Geometria do Talhão (Opcional)" },
+          { key: "larguraFixa", label: "Largura Fixa do Terreno (m)", step: "any", min: 0, optional: true, hint: "Opcional. Ex.: 20,5 m para calcular comprimento e linhas" }
+        ],
+        example: {
+          s: 2540,
+          ns: 3.92,
+          elinha: 0.5,
+          larguraFixa: 20.5
+        },
+        compute(v) {
+          const sulcoTotalM = v.s / v.ns;
+          const areaM2 = sulcoTotalM * v.elinha;
+          const scales = formatAreaScales(areaM2);
+          const terrain = resolveTerrain(v, areaM2);
+          const extras = [];
+          if (terrain.active && isFinite(terrain.compLinhaM)) {
+            extras.push({
+              label: "Sementes por Linha",
+              value: `${fmtAuto(v.ns * terrain.compLinhaM)} sementes`,
+              sub: `Sulco total disponível: ${fmtAuto(sulcoTotalM)} m`
+            });
+          }
           return {
-            main: `${fmtNum(area, 1)} m²`,
-            equiv: getAreaEquivalence(area),
-            detail: `Comprimento total de linha (sulco): ${fmtNum(metrosSulco, 1)} m.`,
-            tech: [
-              { label: "Comprimento total das linhas", value: `${fmtNum(metrosSulco, 1)} m` },
-              { label: "Distância entre linhas (entrelinha)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` },
-              { label: "Distância entre sementes na linha", value: `${fmtNum(distSementeCm, 2)} cm (${fmtNum(v.ns, 2)} sem/m)` },
-              {
-                label: `Linhas e entrelinhas (base ${fmtNum(refLayout.width, 0)}m × ${fmtNum(refLayout.length, 1)}m)`,
-                value: `${fmtNum(numLinhasRef, 1)} linhas  |  ${fmtNum(numEntrelinhasRef, 1)} entrelinhas`
-              },
-              {
-                label: `Sementes por linha (comprimento ${fmtNum(refLayout.length, 1)} m)`,
-                value: `${fmtNum(semPorLinhaRef, 1)} sementes/linha`
-              },
-              { label: "Densidade média / Área por semente", value: `${fmtNum(sementesM2, 2)} sem/m² (${fmtNum(area / v.s, 4)} m²/sem)` }
-            ]
+            mainKicker: "Área Real Plantável pelo Estoque",
+            mainValue: `${fmtAuto(areaM2)} m²`,
+            mainSub: `${scales.ha} • ${scales.alq}`,
+            areaM2,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `Comprimento total de sulco coberto pelo estoque: ${fmtAuto(sulcoTotalM)} m.`,
+              `Espaçamento entre linhas aplicado: ${fmtAuto(v.elinha)} m.`,
+              isFinite(v.larguraFixa) && v.larguraFixa > 0
+                ? `Para largura fixa de ${fmtAuto(v.larguraFixa)} m, o comprimento necessário é ${fmtAuto(areaM2 / v.larguraFixa)} m (${fmtAuto(v.larguraFixa / v.elinha)} linhas).`
+                : "Preencha a Largura Fixa opcional para obter o comprimento exato e o número de linhas."
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "dist_x_plantas",
-        num: "Fórmula 06",
-        title: "Distância entre Plantas para X Plantas na Área",
-        formula: "Distância entre plantas (m) = Área (m²) ÷ (X plantas × Distância linhas em m)",
-        summary: "Define qual deve ser a distância entre plantas na linha para atingir um número exato de plantas em uma área fechada.",
-        objective: "Planejar o espaçamento linear e a contagem de linhas/entrelinhas quando você já sabe a área (ex.: 200 m²) e a quantidade desejada de plantas (ex.: 1.000).",
-        example: { area: 200, x: 1000, elinha: 0.50 },
-        inputs: [
-          { key: "area", label: "Área do terreno (m²)", step: "1" },
-          { key: "x", label: "Quantidade desejada de plantas (X)", step: "1" },
-          { key: "elinha", label: "Distância entre linhas (m)", step: "0.01" }
+        code: "Fórmula 06",
+        title: "Distância entre Plantas por Área ou Dimensões (X)",
+        shortDesc: "Calcula o espaçamento entre plantas na linha (X) para alocar uma quantidade total de plantas em um terreno (L × C ou Área m²).",
+        formulaText: "X (m) = Área (m²) / (N_plantas × Elinha)",
+        objective: "Dimensionar o arranjo espacial exato de canteiros, pomares, viveiros ou talhões medidos.",
+        notes: [
+          "Informe Largura × Comprimento do terreno OU Área Direta em m².",
+          "X: Quantidade total de plantas desejadas na área informada.",
+          "Elinha: Espaçamento entre linhas (m)."
         ],
-        compute: (v) => {
-          const dPlanta = v.area / (v.x * v.elinha);
-          const metrosSulco = v.area / v.elinha;
-          const plantasPorMetro = 1 / dPlanta;
-          const espacoPlanta = v.area / v.x;
-          const layouts = getAreaLayouts(v.area);
-          const refLayout = layouts.find((l) => l.width === 10) || layouts[0] || { width: Math.sqrt(v.area), length: Math.sqrt(v.area) };
-          const numLinhasRef = refLayout.width / v.elinha;
-          const numEntrelinhasRef = Math.max(0, numLinhasRef - 1);
-          const plantasPorLinhaRef = refLayout.length / dPlanta;
-
+        inputs: [
+          { key: "largura", label: "Largura do Terreno (m)", step: "any", min: 0, optional: true, hint: "Ex.: 20,5 m (ou use Área Direta abaixo)" },
+          { key: "comprimento", label: "Comprimento do Terreno (m)", step: "any", min: 0, optional: true, hint: "Ex.: 15,8 m (ou use Área Direta abaixo)" },
+          { key: "area", label: "Área Direta do Terreno (m²)", step: "any", min: 0, optional: true, hint: "Opcional se Largura e Comprimento forem informados" },
+          { key: "x", label: "Total de Plantas na Área (X)", step: "any", min: 0.0001, hint: "Ex.: 2.105 plantas" },
+          { key: "elinha", label: "Espaçamento entre Linhas (m)", step: "any", min: 0.0001, hint: "Ex.: 0,50 m" }
+        ],
+        example: {
+          largura: 20.5,
+          comprimento: 15.8,
+          area: "",
+          x: 2105,
+          elinha: 0.5
+        },
+        customValidate(v) {
+          const hasDims = isFinite(v.largura) && v.largura > 0 && isFinite(v.comprimento) && v.comprimento > 0;
+          const hasArea = isFinite(v.area) && v.area > 0;
+          const hasCore = isFinite(v.x) && v.x > 0 && isFinite(v.elinha) && v.elinha > 0;
+          if (!hasCore) return false;
+          return hasDims || hasArea;
+        },
+        compute(v) {
+          const hasDims = isFinite(v.largura) && v.largura > 0 && isFinite(v.comprimento) && v.comprimento > 0;
+          const areaM2 = hasDims ? (v.largura * v.comprimento) : v.area;
+          const distM = areaM2 / (v.x * v.elinha);
+          const distCm = distM * 100;
+          const plantasPorMetro = distM > 0 ? (1 / distM) : NaN;
+          const popHa = (v.x / areaM2) * 10000;
+          const terrain = resolveTerrain(v, areaM2);
+          const extras = [];
+          if (terrain.active && isFinite(terrain.compLinhaM)) {
+            extras.push({
+              label: "Plantas por Linha",
+              value: `${fmtAuto(plantasPorMetro * terrain.compLinhaM)} plantas`,
+              sub: `População equiv.: ${fmtInt(popHa)} plantas/ha`
+            });
+          }
           return {
-            main: `${fmtNum(dPlanta, 2)} m (${Math.round(dPlanta * 100)} cm) entre plantas`,
-            equiv: getAreaEquivalence(v.area),
-            detail: `Espaço útil por planta: ${fmtNum(espacoPlanta, 2)} m² | Densidade na linha: ${fmtNum(plantasPorMetro, 2)} plantas/m.`,
-            tech: [
-              { label: "Comprimento total das linhas", value: `${fmtNum(metrosSulco, 1)} m` },
-              { label: "Distância entre linhas (entrelinha)", value: `${fmtNum(v.elinha, 2)} m (${fmtNum(v.elinha * 100, 0)} cm)` },
-              { label: "Arranjo espacial (Linha × Planta)", value: `${fmtNum(v.elinha, 2)} m × ${fmtNum(dPlanta, 2)} m` },
-              {
-                label: `Linhas e entrelinhas (base ${fmtNum(refLayout.width, 0)}m × ${fmtNum(refLayout.length, 1)}m)`,
-                value: `${fmtNum(numLinhasRef, 1)} linhas  |  ${fmtNum(numEntrelinhasRef, 1)} entrelinhas`
-              },
-              {
-                label: `Plantas por linha (comprimento ${fmtNum(refLayout.length, 1)} m)`,
-                value: `${fmtNum(plantasPorLinhaRef, 1)} plantas/linha`
-              },
-              { label: "Densidade geral no terreno", value: `${fmtNum(v.x / v.area, 2)} plantas/m² (${fmtInt((v.x / v.area) * 10000)} pl/ha)` }
-            ]
+            mainKicker: "Espaçamento Calculado entre Plantas na Linha",
+            mainValue: `${fmtAuto(distCm)} cm (${fmtAuto(distM)} m)`,
+            mainSub: `Arranjo: ${fmtAuto(v.elinha)} m × ${fmtAuto(distM)} m • Densidade: ${fmtAuto(plantasPorMetro)} plantas/m`,
+            areaM2,
+            customW: hasDims ? v.largura : NaN,
+            customL: hasDims ? v.comprimento : NaN,
+            details: [
+              `Área considerada: ${fmtAuto(areaM2)} m² (${hasDims ? `${fmtAuto(v.largura)} m × ${fmtAuto(v.comprimento)} m` : "área direta"}).`,
+              `Total de plantas distribuídas: ${fmtInt(v.x)} plantas (${fmtInt(popHa)} plantas/ha).`,
+              `Comprimento total de sulcos: ${fmtAuto(areaM2 / v.elinha)} m.`
+            ],
+            terrain,
+            extras
           };
         }
       },
       {
         id: "peso_amostra",
-        num: "Fórmula 07",
-        title: "Sementes por Peso e Amostra de 100 Grãos",
-        formula: "S = (Peso da sacola em g ÷ Peso de 100 sementes em g) × 100",
-        summary: "Converte o peso de uma sacola ou lote em número total de sementes usando a massa de uma amostra de 100 sementes.",
-        objective: "Descobrir quantas sementes existem em um lote pesado e estimar o rendimento por quilo ou embalagem.",
-        example: { pesoSacola: 1000, peso100: 32 },
-        inputs: [
-          { key: "pesoSacola", label: "Peso total do lote/sacola (g)", step: "1" },
-          { key: "peso100", label: "Peso de 100 sementes (g)", step: "0.1" }
+        code: "Fórmula 07",
+        title: "Total de Sementes por Peso e Amostra de 100 Grãos",
+        shortDesc: "Determina o número total de sementes em uma sacola/lote pelo peso de 100 sementes e calcula a área real coberta ou demanda para um terreno.",
+        formulaText: "S_total = (Peso_lote_g / Peso_100_g) × 100",
+        objective: "Converter peso comercial (kg ou g) em contagem de sementes e dimensionar área plantável ou necessidade de compra.",
+        notes: [
+          "Peso da Sacola/Lote (kg): massa total da embalagem ou estoque.",
+          "Peso de 100 Sementes (g): aferido em balança de precisão (PMS / 10).",
+          "Campos opcionais calculam a área real que o lote planta e o peso exato necessário para um terreno."
         ],
-        compute: (v) => {
-          const totalSementes = (v.pesoSacola / v.peso100) * 100;
-          const pmsG = v.peso100 * 10;
-          const semPorGrama = 100 / v.peso100;
-          const semPorKg = semPorGrama * 1000;
-          const peso1SemMg = (v.peso100 / 100) * 1000;
+        inputs: [
+          { key: "pesoSacolaKg", label: "Peso da Sacola / Lote (kg)", step: "any", min: 0.0001, hint: "Ex.: 20 kg" },
+          { key: "peso100g", label: "Peso de 100 Sementes (g)", step: "any", min: 0.0001, hint: "Ex.: 32,5 g" },
+          { section: "Cobertura de Área & Demanda de Terreno (Opcional)" },
+          { key: "nsOpt", label: "Sementes por Metro Linear (Ns)", step: "any", min: 0, optional: true, hint: "Opcional. Ex.: 3,92 sementes/m" },
+          { key: "elinhaOpt", label: "Espaçamento entre Linhas (m)", step: "any", min: 0, optional: true, hint: "Opcional. Ex.: 0,50 m" },
+          ...TERRAIN_OPTIONAL_FIELDS
+        ],
+        example: {
+          pesoSacolaKg: 20,
+          peso100g: 32.5,
+          nsOpt: 3.92,
+          elinhaOpt: 0.5,
+          largura: 20.5,
+          comprimento: 15.8,
+          areaTerrenoM2: ""
+        },
+        compute(v) {
+          const pesoTotalG = v.pesoSacolaKg * 1000;
+          const totalSementes = (pesoTotalG / v.peso100g) * 100;
+          const pmsG = v.peso100g * 10;
+          const sementesPorKg = 100000 / v.peso100g;
+
+          const hasPlantingParams = isFinite(v.nsOpt) && v.nsOpt > 0 && isFinite(v.elinhaOpt) && v.elinhaOpt > 0;
+          const sulcoLoteM = isFinite(v.nsOpt) && v.nsOpt > 0 ? (totalSementes / v.nsOpt) : NaN;
+          const areaCobertaLoteM2 = hasPlantingParams ? (sulcoLoteM * v.elinhaOpt) : NaN;
+
+          const terrain = resolveTerrain(v, areaCobertaLoteM2);
+          const extras = [];
+
+          if (hasPlantingParams) {
+            const scalesLote = formatAreaScales(areaCobertaLoteM2);
+            extras.push({
+              label: "Área que a Sacola Planta",
+              value: `${fmtAuto(areaCobertaLoteM2)} m²`,
+              sub: `${scalesLote.ha} • Sulco: ${fmtAuto(sulcoLoteM)} m`
+            });
+          }
+
+          if (terrain.active && hasPlantingParams && terrain.source !== "derived") {
+            const semDemandaTerreno = v.nsOpt * terrain.sulcoLinearTotalM;
+            const pesoDemandaKg = ((semDemandaTerreno / 100) * v.peso100g) / 1000;
+            const sacolasDemanda = pesoDemandaKg / v.pesoSacolaKg;
+            extras.push({
+              label: "Demanda para o Terreno Informado",
+              value: `${fmtAuto(pesoDemandaKg)} kg (${fmtInt(semDemandaTerreno)} sem.)`,
+              sub: `${fmtAuto(sacolasDemanda)} sacola(s) de ${fmtAuto(v.pesoSacolaKg)} kg`
+            });
+          }
+
+          const details = [
+            `Peso de Mil Sementes (PMS): ${fmtAuto(pmsG)} g (${fmtInt(sementesPorKg)} sementes/kg).`,
+            `Massa total analisada: ${fmtAuto(v.pesoSacolaKg)} kg (${fmtInt(pesoTotalG)} g).`
+          ];
+
+          if (hasPlantingParams) {
+            const scalesLote = formatAreaScales(areaCobertaLoteM2);
+            details.push(`Com ${fmtAuto(v.nsOpt)} sem./m e entrelinha de ${fmtAuto(v.elinhaOpt)} m, o lote cobre ${scalesLote.text}.`);
+          } else {
+            details.push("Informe Ns e Espaçamento entre linhas opcionais para calcular a área plantável da sacola.");
+          }
+
           return {
-            main: `${fmtInt(totalSementes)} sementes`,
-            detail: `Lote de ${fmtNum(v.pesoSacola, 0)} g (${fmtNum(v.pesoSacola / 1000, 3)} kg) com amostra de 100 grãos = ${fmtNum(v.peso100, 2)} g.`,
-            tech: [
-              { label: "Peso de Mil Sementes (PMS)", value: `${fmtNum(pmsG, 1)} g` },
-              { label: "Peso médio de 1 semente", value: `${fmtNum(peso1SemMg, 1)} mg (${fmtNum(v.peso100 / 100, 3)} g)` },
-              { label: "Rendimento por grama", value: `${fmtNum(semPorGrama, 2)} sementes/g` },
-              { label: "Rendimento por quilograma (1 kg)", value: `${fmtInt(semPorKg)} sementes/kg` },
-              { label: "Peso necessário para 1.000 sementes", value: `${fmtNum(pmsG, 1)} g (${fmtNum(pmsG / 1000, 3)} kg)` },
-              { label: "Peso necessário para 10.000 sementes", value: `${fmtNum((pmsG * 10) / 1000, 2)} kg` }
-            ]
+            mainKicker: "Contagem Total de Sementes no Lote",
+            mainValue: `${fmtInt(totalSementes)} sementes`,
+            mainSub: `PMS: ${fmtAuto(pmsG)} g • Rendimento: ${fmtInt(sementesPorKg)} sementes/kg`,
+            areaM2: terrain.active ? terrain.areaM2 : NaN,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details,
+            terrain,
+            extras
           };
         }
       },
       {
         id: "area_ha_estoque",
-        num: "Fórmula 08",
-        title: "Área Plantável em Hectares com S Sementes",
-        formula: "Área (ha) = (S × Germinação × Eficiência de campo) ÷ População alvo/ha",
-        summary: "Estima quantos hectares reais podem ser estabelecidos a partir de um estoque fechado de sementes, exibindo a equivalência em m², perdas e rendimento do lote.",
-        objective: "Dimensionar compra de sementes e cobertura de área considerando perdas de germinação e campo.",
-        example: { s: 5000000, germ: 0.90, ec: 0.92, pop: 300000 },
-        inputs: [
-          { key: "s", label: "Estoque total de sementes (S)", step: "1000" },
-          { key: "germ", label: "Germinação (decimal)", step: "0.01" },
-          { key: "ec", label: "Eficiência de emergência em campo (decimal)", step: "0.01" },
-          { key: "pop", label: "População alvo (plantas/ha)", step: "1000" }
+        code: "Fórmula 08",
+        title: "Área Plantável em Hectares pelo Estoque e População",
+        shortDesc: "Calcula a área real plantável em hectares, m² e alqueires considerando estoque de sementes, germinação, eficiência de campo e população-alvo.",
+        formulaText: "Área (ha) = (S × (Germ / 100) × (Ec / 100)) / Pop",
+        objective: "Planejar o alcance real de sementes disponíveis descontando perdas fisiológicas e operacionais.",
+        notes: [
+          "S: Total de sementes em estoque.",
+          "Germ (%): Germinação do lote; Ec (%): Eficiência de campo.",
+          "Pop: População final desejada (plantas/ha).",
+          "Opcionalmente, informe espaçamento entre linhas e largura fixa para obter o arranjo geométrico."
         ],
-        compute: (v) => {
-          const fator = v.germ * v.ec;
-          const plantasEstabelecidas = v.s * fator;
-          const sementesPerdidas = v.s - plantasEstabelecidas;
-          const areaHa = plantasEstabelecidas / v.pop;
+        inputs: [
+          { key: "s", label: "Estoque Total de Sementes (S)", step: "any", min: 0.0001, hint: "Ex.: 250.000 sementes" },
+          { key: "germ", label: "Germinação (%)", step: "any", min: 0.01, max: 100, hint: "Ex.: 92%" },
+          { key: "ec", label: "Eficiência de Campo (%)", step: "any", min: 0.01, max: 100, hint: "Ex.: 90%" },
+          { key: "pop", label: "População Final Desejada (plantas/ha)", step: "any", min: 0.0001, hint: "Ex.: 65.000 plantas/ha" },
+          { section: "Arranjo de Linhas e Largura (Opcional)" },
+          { key: "elinhaOpt", label: "Espaçamento entre Linhas (m)", step: "any", min: 0, optional: true, hint: "Opcional. Ex.: 0,50 m" },
+          { key: "larguraFixa", label: "Largura Fixa do Terreno (m)", step: "any", min: 0, optional: true, hint: "Opcional. Ex.: 100 m" }
+        ],
+        example: {
+          s: 250000,
+          germ: 92,
+          ec: 90,
+          pop: 65000,
+          elinhaOpt: 0.5,
+          larguraFixa: 100
+        },
+        compute(v) {
+          const sementesViaveis = v.s * (v.germ / 100) * (v.ec / 100);
+          const areaHa = sementesViaveis / v.pop;
           const areaM2 = areaHa * 10000;
-          const sementesBrutasHa = v.pop / fator;
+          const areaAlq = areaHa / ALQUEIRE_HA;
+          const terrain = resolveTerrain(v, areaM2);
+          const extras = [];
+
+          if (isFinite(v.elinhaOpt) && v.elinhaOpt > 0) {
+            const np = (v.pop * v.elinhaOpt) / 10000;
+            const ns = (np * 10000) / (v.germ * v.ec);
+            extras.push({
+              label: "Densidade Linear Equivalente",
+              value: `${fmtAuto(ns)} sem./m`,
+              sub: `Estande final: ${fmtAuto(np)} plantas/m`
+            });
+          }
+
           return {
-            main: `${fmtNum(areaHa, 2)} hectares (${fmtInt(areaM2)} m²)`,
-            equiv: getAreaEquivalence(areaM2),
-            detail: `Estande final estimado: ${fmtInt(plantasEstabelecidas)} plantas estabelecidas em toda a área.`,
-            tech: [
-              { label: "Aproveitamento combinado (G × Ec)", value: `${fmtNum(fator * 100, 1)}%` },
-              { label: "Plantas estabelecidas no estande", value: `${fmtInt(plantasEstabelecidas)} plantas` },
-              { label: "Sementes não convertidas em plantas", value: `${fmtInt(sementesPerdidas)} sementes (${fmtNum((1 - fator) * 100, 1)}%)` },
-              { label: "Consumo bruto de sementes por hectare", value: `${fmtInt(sementesBrutasHa)} sementes/ha` },
-              { label: "Área equivalente em m² / alqueire (2,42 ha)", value: `${fmtInt(areaM2)} m²  |  ${fmtNum(areaHa / 2.42, 2)} alq.` },
-              { label: "Densidade final no campo", value: `${fmtNum(v.pop / 10000, 2)} plantas/m²` }
-            ]
+            mainKicker: "Área Real Plantável (Com Desconto de Perdas)",
+            mainValue: `${fmtNum(areaHa, 4)} ha`,
+            mainSub: `${fmtAuto(areaM2)} m² • ${fmtNum(areaAlq, 4)} alq. (2,42 ha)`,
+            areaM2,
+            customW: terrain.active ? terrain.largura : NaN,
+            customL: terrain.active ? terrain.comprimento : NaN,
+            details: [
+              `Sementes viáveis efetivas (S × Germ × Ec): ${fmtInt(sementesViaveis)} plantas potenciais de ${fmtInt(v.s)} sementes.`,
+              `População-alvo aplicada: ${fmtInt(v.pop)} plantas/ha.`,
+              `Equivalência em alqueires paulistas (2,42 ha): ${fmtNum(areaAlq, 4)} alq.`
+            ],
+            terrain,
+            extras
           };
         }
       }
@@ -545,149 +1416,243 @@
 
     function renderMenu() {
       const grid = document.getElementById("menuGrid");
-      grid.innerHTML = "";
-      FORMULAS.forEach((f) => {
-        const card = document.createElement("button");
-        card.className = "menu-card";
-        card.innerHTML = `
-          <div class="num">${f.num}</div>
-          <div class="title">${f.title}</div>
-          <div class="formula">${f.formula}</div>
-        `;
-        card.onclick = () => openSummaryTab(f.id);
-        grid.appendChild(card);
-      });
+      grid.innerHTML = FORMULAS.map((f) => `
+        <article class="menu-card" onclick="openSummaryTab('${f.id}')">
+          <div>
+            <span class="card-code">${f.code}</span>
+            <h3>${f.title}</h3>
+            <p>${f.shortDesc}</p>
+          </div>
+          <div class="card-formula-pill">${f.formulaText}</div>
+        </article>
+      `).join("");
     }
 
-    function setViews(viewName) {
-      document.getElementById("viewMenu").classList.toggle("hidden", viewName !== "menu");
-      document.getElementById("viewSummary").classList.toggle("hidden", viewName !== "summary");
-      document.getElementById("viewCalc").classList.toggle("hidden", viewName !== "calc");
-      document.getElementById("btnOpenCalc").classList.toggle("hidden", viewName === "menu" || viewName === "calc");
+    function setViews(activeView) {
+      document.getElementById("viewMenu").classList.toggle("hidden", activeView !== "menu");
+      document.getElementById("viewSummary").classList.toggle("hidden", activeView !== "summary");
+      document.getElementById("viewCalc").classList.toggle("hidden", activeView !== "calc");
+      document.getElementById("btnHome").classList.toggle("hidden", activeView === "menu");
+
+      const bc = document.getElementById("breadcrumb");
+      if (activeView === "menu") {
+        bc.innerHTML = `<span>Navegação: <strong>Menu Principal (8 Fórmulas)</strong></span><span>Escalas: m² • ha (10.000 m²) • alq. (2,42 ha)</span>`;
+      } else if (activeView === "summary" && currentFormula) {
+        bc.innerHTML = `<span>Navegação: Menu &rsaquo; <strong>${currentFormula.code} — Resumo</strong></span><span>${currentFormula.formulaText}</span>`;
+      } else if (activeView === "calc" && currentFormula) {
+        bc.innerHTML = `<span>Navegação: Menu &rsaquo; ${currentFormula.code} &rsaquo; <strong>Calculadora</strong></span><span>Recálculo em tempo real</span>`;
+      }
     }
 
     function showMenu() {
       currentFormula = null;
-      document.getElementById("breadcrumb").innerHTML = "<strong>Menu Principal</strong>";
       setViews("menu");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function openSummaryTab(id) {
-      currentFormula = FORMULAS.find((item) => item.id === id);
-      if (!currentFormula) return;
-      document.getElementById("breadcrumb").innerHTML =
-        `<a href="#" onclick="showMenu();return false;">Menu Principal</a> › <strong>${currentFormula.title}</strong> › Resumo`;
-      document.getElementById("summaryContent").innerHTML = `
-        <div style="font-size:0.8rem;font-weight:700;color:var(--primary);text-transform:uppercase;">${currentFormula.num}</div>
-        <h2 style="margin:4px 0 8px 0;">${currentFormula.title}</h2>
-        <div class="formula-banner">${currentFormula.formula}</div>
-        <p><strong>Resumo:</strong> ${currentFormula.summary}</p>
-        <p><strong>Objetivo:</strong> ${currentFormula.objective}</p>
+    function openSummaryTab(formulaId) {
+      const found = FORMULAS.find((item) => item.id === formulaId);
+      if (!found) return;
+      currentFormula = found;
+
+      const summaryEl = document.getElementById("summaryContent");
+      summaryEl.innerHTML = `
+        <div class="summary-header">
+          <span class="card-code">${found.code}</span>
+          <h2>${found.title}</h2>
+        </div>
+        <div class="formula-box">${found.formulaText}</div>
+        <div class="summary-block">
+          <h4>Resumo Técnico</h4>
+          <p>${found.shortDesc}</p>
+        </div>
+        <div class="summary-block">
+          <h4>Objetivo Operacional</h4>
+          <p>${found.objective}</p>
+        </div>
+        <div class="summary-block">
+          <h4>Parâmetros e Regras</h4>
+          <ul>
+            ${found.notes.map((n) => `<li>${n}</li>`).join("")}
+          </ul>
+        </div>
       `;
       setViews("summary");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function showSummaryTab() {
-      if (currentFormula) openSummaryTab(currentFormula.id);
+      if (!currentFormula) {
+        showMenu();
+        return;
+      }
+      openSummaryTab(currentFormula.id);
     }
 
     function openCalcTab() {
       if (!currentFormula) return;
-      document.getElementById("breadcrumb").innerHTML =
-        `<a href="#" onclick="showMenu();return false;">Menu Principal</a> › <a href="#" onclick="showSummaryTab();return false;">${currentFormula.title}</a> › <strong>Calcular</strong>`;
-      document.getElementById("calcTitle").textContent = `${currentFormula.num} — ${currentFormula.title}`;
-      document.getElementById("calcFormula").textContent = currentFormula.formula;
 
-      const fieldsEl = document.getElementById("calcFields");
-      fieldsEl.innerHTML = "";
-      currentFormula.inputs.forEach((inp) => {
-        const wrap = document.createElement("div");
-        wrap.innerHTML = `
-          <label for="inp_${inp.key}">${inp.label}</label>
-          <input type="number" id="inp_${inp.key}" step="${inp.step || "any"}" placeholder="Digite o valor" oninput="recalc()" />
+      document.getElementById("calcCodeBadge").textContent = currentFormula.code;
+      document.getElementById("calcTitle").textContent = currentFormula.title;
+      document.getElementById("calcFormula").textContent = currentFormula.formulaText;
+
+      const fieldsContainer = document.getElementById("calcFields");
+      fieldsContainer.innerHTML = currentFormula.inputs.map((inp) => {
+        if (inp.section) {
+          return `<div class="section-divider">${inp.section}</div>`;
+        }
+        const optClass = inp.optional ? " is-optional" : "";
+        const optBadge = inp.optional ? `<span class="opt-tag">Opcional</span>` : "";
+        const minAttr = inp.min !== undefined ? ` min="${inp.min}"` : "";
+        const maxAttr = inp.max !== undefined ? ` max="${inp.max}"` : "";
+        const stepAttr = inp.step !== undefined ? ` step="${inp.step}"` : ` step="any"`;
+        return `
+          <div class="field-group${optClass}">
+            <div class="field-label-row">
+              <label for="inp_${inp.key}">${inp.label}</label>
+              ${optBadge}
+            </div>
+            <input type="number" id="inp_${inp.key}"${stepAttr}${minAttr}${maxAttr} placeholder="${inp.optional ? "Opcional" : "Digite o valor"}" oninput="recalc()" />
+            ${inp.hint ? `<span class="field-hint">${inp.hint}</span>` : ""}
+          </div>
         `;
-        fieldsEl.appendChild(wrap);
-      });
-      recalc();
+      }).join("");
+
       setViews("calc");
+      recalc();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function fillExample() {
-      if (!currentFormula) return;
-      Object.entries(currentFormula.example).forEach(([k, val]) => {
-        const el = document.getElementById(`inp_${k}`);
-        if (el) el.value = val;
-      });
+      if (!currentFormula || !currentFormula.example) return;
+      for (const inp of currentFormula.inputs) {
+        if (!inp.key) continue;
+        const el = document.getElementById(`inp_${inp.key}`);
+        if (!el) continue;
+        const val = currentFormula.example[inp.key];
+        el.value = (val !== undefined && val !== null) ? val : "";
+      }
       recalc();
     }
 
     function recalc() {
       if (!currentFormula) return;
-      const values = {};
-      let allValid = true;
-      currentFormula.inputs.forEach((inp) => {
-        const raw = document.getElementById(`inp_${inp.key}`)?.value;
-        const num = parseFloat(raw);
-        if (raw === "" || Number.isNaN(num) || num <= 0) {
-          allValid = false;
-        }
-        values[inp.key] = num;
-      });
 
-      const mainEl = document.getElementById("resultMain");
-      const equivEl = document.getElementById("resultEquiv");
-      const detailEl = document.getElementById("resultDetails");
+      const values = {};
+      let missingRequired = false;
+
+      for (const inp of currentFormula.inputs) {
+        if (!inp.key) continue;
+        const el = document.getElementById(`inp_${inp.key}`);
+        const raw = el ? el.value.trim() : "";
+        const num = raw === "" ? NaN : parseFloat(raw.replace(",", "."));
+        values[inp.key] = num;
+
+        if (!inp.optional) {
+          if (!isFinite(num) || num <= 0) {
+            missingRequired = true;
+          }
+          if (inp.max !== undefined && isFinite(num) && num > inp.max) {
+            missingRequired = true;
+          }
+        }
+      }
+
+      if (typeof currentFormula.customValidate === "function") {
+        if (!currentFormula.customValidate(values)) {
+          missingRequired = true;
+        }
+      }
+
+      const resultMainEl = document.getElementById("resultMain");
+      const resultEquivEl = document.getElementById("resultEquiv");
+      const resultDetailsEl = document.getElementById("resultDetails");
       const techPanelEl = document.getElementById("resultTechPanel");
       const techGridEl = document.getElementById("resultTechGrid");
 
-      if (!allValid) {
-        mainEl.textContent = "—";
-        equivEl.classList.add("hidden");
-        equivEl.innerHTML = "";
+      if (missingRequired) {
+        resultMainEl.classList.add("is-error");
+        resultMainEl.innerHTML = `
+          <div class="result-kicker">Aguardando Parâmetros Válidos</div>
+          <div class="result-value">Preencha os campos obrigatórios</div>
+          <div class="result-sub">Insira valores positivos nos campos obrigatórios ou clique em <strong>Carregar Exemplo</strong> para testar imediatamente.</div>
+        `;
+        resultEquivEl.classList.add("hidden");
+        resultEquivEl.innerHTML = "";
+        resultDetailsEl.innerHTML = `<strong>Observação:</strong> Campos marcados como <em>Opcional</em> podem permanecer vazios sem bloquear o cálculo principal.`;
         techPanelEl.classList.add("hidden");
         techGridEl.innerHTML = "";
-        detailEl.textContent = "Preencha todos os campos com valores maiores que zero ou clique em 'Carregar Exemplo'.";
         return;
       }
 
       const out = currentFormula.compute(values);
-      mainEl.textContent = out.main;
-      if (out.equiv) {
-        equivEl.innerHTML = out.equiv;
-        equivEl.classList.remove("hidden");
-      } else {
-        equivEl.classList.add("hidden");
-        equivEl.innerHTML = "";
-      }
-      detailEl.textContent = out.detail;
+      resultMainEl.classList.remove("is-error");
+      resultMainEl.innerHTML = `
+        <div class="result-kicker">${out.mainKicker}</div>
+        <div class="result-value">${out.mainValue}</div>
+        ${out.mainSub ? `<div class="result-sub">${out.mainSub}</div>` : ""}
+      `;
 
-      if (out.tech && out.tech.length > 0) {
-        techGridEl.innerHTML = out.tech
-          .map(
-            (item) => `
-              <div class="tech-item">
-                <div class="tech-label">${item.label}</div>
-                <div class="tech-val">${item.value}</div>
-              </div>
-            `
-          )
-          .join("");
+      const equiv = getAreaEquivalence(out.areaM2, out.customW, out.customL);
+      if (equiv) {
+        resultEquivEl.classList.remove("hidden");
+        const layoutText = equiv.hasCustom
+          ? `<strong>Dimensão Exata do Terreno:</strong> ${equiv.exactDim} (${fmtAuto(equiv.areaM2)} m²)`
+          : `<strong>Sugestões Proporcionais à Escala:</strong> ${equiv.layouts.map((l) => `${l.label}: ${l.text}`).join(" • ")}`;
+        resultEquivEl.innerHTML = `
+          <h4>Equivalência de Área e Escalas</h4>
+          <div class="equiv-scales">
+            <span class="scale-chip">${equiv.scales.m2}</span>
+            <span class="scale-chip">${equiv.scales.ha}</span>
+            <span class="scale-chip">${equiv.scales.alq}</span>
+          </div>
+          <div class="equiv-layouts">${layoutText}</div>
+        `;
+      } else {
+        resultEquivEl.classList.add("hidden");
+        resultEquivEl.innerHTML = "";
+      }
+
+      resultDetailsEl.innerHTML = `
+        <strong>Detalhamento Técnico:</strong>
+        <ul>
+          ${(out.details || []).map((d) => `<li>${d}</li>`).join("")}
+        </ul>
+      `;
+
+      const cards = buildTerrainCards(out.terrain, out.extras || []);
+      if (cards.length > 0) {
         techPanelEl.classList.remove("hidden");
+        techGridEl.innerHTML = cards.map((c) => `
+          <div class="tech-card">
+            <div class="tech-card-label">${c.label}</div>
+            <div class="tech-card-val">${c.value}</div>
+            ${c.sub ? `<div class="tech-card-sub">${c.sub}</div>` : ""}
+          </div>
+        `).join("");
       } else {
         techPanelEl.classList.add("hidden");
         techGridEl.innerHTML = "";
       }
     }
 
-    renderMenu();
+    window.addEventListener("DOMContentLoaded", () => {
+      renderMenu();
+      setViews("menu");
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch((err) => {
-          console.warn("Falha ao registrar Service Worker:", err);
-        });
-      });
-    }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      const statusEl = document.getElementById("offlineStatus");
+      function updateOnlineBadge() {
+        if (!statusEl) return;
+        statusEl.textContent = navigator.onLine ? "PWA Offline Pronto" : "Modo Offline Ativo";
+      }
+      window.addEventListener("online", updateOnlineBadge);
+      window.addEventListener("offline", updateOnlineBadge);
+      updateOnlineBadge();
+    });
   </script>
 </body>
 </html>
